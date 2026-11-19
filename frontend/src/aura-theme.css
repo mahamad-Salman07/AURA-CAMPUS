@@ -1,0 +1,156 @@
+/* ==========================================================
+   AURA CAMPUS — NATURAL GREEN + BLACK THEME
+   Central palette. Change these values to recolor the app.
+   This file intentionally changes presentation only.
+========================================================== */
+:root {
+  --bg: #080b09;
+  --bg-soft: #0d130f;
+  --surface: rgba(18, 26, 20, 0.88);
+  --surface-strong: rgba(23, 34, 26, 0.96);
+  --line: rgba(160, 190, 166, 0.13);
+  --line-strong: rgba(160, 190, 166, 0.23);
+  --text: #c4cbc6;
+  --muted: #929d95;
+  --cyan: #78b889;
+  --cyan-soft: rgba(91, 159, 108, 0.13);
+  --purple: #78b889;
+  --purple-soft: rgba(91, 159, 108, 0.13);
+  --green: #70b982;
+  --green-soft: rgba(91, 159, 108, 0.14);
+  --red: #d87979;
+  --red-soft: rgba(216, 121, 121, 0.12);
+  --yellow: #c5ad70;
+  --yellow-soft: rgba(197, 173, 112, 0.12);
+  color: var(--text);
+  background: var(--bg);
+}
+
+html, body, #root { background: #080b09; color: #c4cbc6; }
+body { color: #c4cbc6; }
+
+/* Shared surfaces and typography */
+.app-shell, .main-content, .aura-dashboard,
+.aura-auth, .aura-auth-layout, .aura-auth-panel,
+.aura-premium, .aura-shell {
+  color: #c4cbc6;
+}
+.muted, .muted-text, .aura-muted, small, .caption { color: #929d95; }
+
+/* Student dashboard */
+.aura-glass, .aura-stat, .aura-live-forecast-card,
+.aura-subject-panel, .aura-subject-row,
+.aura-schedule-forecast > div, .aura-calendar-popover {
+  background: linear-gradient(145deg, rgba(23, 34, 26, .96), rgba(12, 18, 14, .97)) !important;
+  border-color: rgba(133, 177, 143, .18) !important;
+  color: #c4cbc6;
+}
+.aura-welcome h1, .aura-panel-heading h2,
+.aura-motivation-copy h2, .aura-subject-empty strong,
+.aura-live-forecast-card > strong { color: #c4cbc6; }
+.aura-welcome h1 span, .aura-kicker, .aura-section-label,
+.aura-schedule-forecast-label, .aura-calendar-kicker,
+.aura-calendar-footer button { color: #83bd91 !important; }
+.aura-schedule-cta, .aura-back-dashboard,
+.aura-calendar-footer button {
+  color: #a9c9af !important;
+  background: rgba(79, 139, 91, .14) !important;
+  border-color: rgba(116, 179, 128, .30) !important;
+  box-shadow: none !important;
+}
+.aura-progress-ring {
+  background: conic-gradient(#70b982 var(--aura-progress), rgba(140, 160, 145, .15) var(--aura-progress)) !important;
+  box-shadow: none !important;
+}
+.aura-progress-ring > div { background: #101712 !important; border-color: rgba(116,179,128,.2) !important; }
+.aura-stat-icon.cyan, .aura-stat-icon.violet,
+.aura-subject-icon.class, .aura-subject-icon.lab,
+.aura-motivation-icon {
+  color: #83bd91 !important;
+  background: rgba(91, 159, 108, .14) !important;
+}
+.aura-live-forecast-card.attend,
+.aura-motivation.safe { background: linear-gradient(145deg, rgba(30, 65, 39, .45), rgba(13, 20, 15, .96)) !important; }
+.aura-subject-percent.good, .aura-status-good,
+.aura-live-forecast-card.attend > strong { color: #83bd91 !important; }
+.aura-progress-track span.good { background: #70b982 !important; }
+.aura-schedule-forecast .forecast-attend > strong { color: #83bd91 !important; }
+.aura-calendar-day:hover, .aura-calendar-month-actions button:hover {
+  color: #071009 !important; background: #83bd91 !important; border-color: #83bd91 !important;
+}
+.aura-calendar-day.selected { color: #071009 !important; background: #a9c9af !important; }
+
+/* Login and registration */
+.aura-auth, .aura-premium {
+  background: radial-gradient(ellipse at 10% 10%, rgba(49, 102, 60, .22), transparent 36%),
+              radial-gradient(ellipse at 90% 90%, rgba(48, 83, 54, .18), transparent 38%),
+              #080b09 !important;
+}
+.aura-auth-layout, .aura-shell {
+  background: rgba(15, 22, 17, .96) !important;
+  border-color: rgba(133, 177, 143, .18) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.38) !important;
+}
+.aura-auth-showcase, .aura-showcase {
+  background: linear-gradient(145deg, rgba(31, 54, 35, .55), rgba(13, 20, 15, .45)) !important;
+}
+.aura-auth-login, .aura-auth-register {
+  --auth-accent: #83bd91 !important;
+  --auth-accent2: #5b9f6c !important;
+  --auth-glow: rgba(91, 159, 108, .16) !important;
+}
+.aura-auth, .aura-premium { --aura-bg: #080b09; --aura-panel: rgba(18,26,20,.96); --aura-text: #c4cbc6; --aura-muted: #929d95; --aura-border: rgba(160,190,166,.16); --aura-violet: #83bd91; --aura-cyan: #83bd91; --aura-pink: #83bd91; }
+.aura-auth-heading h1, .aura-showcase-copy h2,
+.aura-auth-title, .aura-brand-name { color: #c4cbc6 !important; }
+.aura-input-wrap { background: rgba(8, 13, 9, .72) !important; border-color: rgba(160,190,166,.18) !important; }
+.aura-submit-button, .aura-verify-button, .aura-secondary-button {
+  background: linear-gradient(110deg, #83bd91, #5b9f6c) !important;
+  border-color: transparent !important;
+  color: #071009 !important;
+  box-shadow: none !important;
+}
+.aura-auth-switch button.selected { background: rgba(91,159,108,.2) !important; color: #c4cbc6 !important; }
+
+/* Host panel: scoped variables override the host's local defaults. */
+.aura-host {
+  --host-bg: #080b09 !important;
+  --host-bg-2: #0d130f !important;
+  --host-panel: rgba(18, 26, 20, .94) !important;
+  --host-panel-2: rgba(23, 34, 26, .94) !important;
+  --host-border: rgba(160, 190, 166, .15) !important;
+  --host-border-strong: rgba(116, 179, 128, .30) !important;
+  --host-text: #c4cbc6 !important;
+  --host-muted: #929d95 !important;
+  --host-cyan: #83bd91 !important;
+  --host-blue: #83bd91 !important;
+  --host-violet: #83bd91 !important;
+  --host-green: #83bd91 !important;
+  color: #c4cbc6 !important;
+  background: #080b09 !important;
+}
+.aura-host .host-sidebar, .aura-host .host-topbar,
+.aura-host .host-panel, .aura-host .host-stat-card,
+.aura-host .host-welcome, .aura-host .host-content {
+  background-color: #101712 !important;
+  border-color: rgba(160,190,166,.15) !important;
+  color: #c4cbc6 !important;
+}
+.aura-host .host-eyebrow, .aura-host .host-section-badge,
+.aura-host .host-stat-icon, .aura-host .host-nav button.active,
+.aura-host .host-page-action button {
+  color: #83bd91 !important;
+}
+.aura-host button.primary, .aura-host .host-primary,
+.aura-host .host-page-action button {
+  border-color: rgba(116,179,128,.30) !important;
+}
+
+/* Preserve semantic attendance feedback: present green, absent muted red. */
+.selected.present { color: #83bd91 !important; }
+.selected.absent { color: #d87979 !important; }
+
+/* Inputs, focus rings and selection */
+input, select, textarea { color: #c4cbc6; }
+input::placeholder, textarea::placeholder { color: #7f8b82; }
+:focus-visible { outline-color: #83bd91; }
+::selection { color: #071009; background: #83bd91; }

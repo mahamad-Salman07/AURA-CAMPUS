@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --aura-bg: #090b16;
+  --aura-panel: rgba(15, 19, 36, .82);
+  --aura-text: #f4f6ff;
+  --aura-muted: #9ba5c2;
+  --aura-border: rgba(160, 174, 220, .17);
+  --aura-violet: #9b87ff;
+  --aura-cyan: #62e5f2;
+  --aura-pink: #ff82c8;
+}
+.aura-auth, .auth-screen {
+  min-height: 100vh; width: 100%; position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; padding: 34px;
+  color: var(--aura-text); background: radial-gradient(ellipse at 16% 15%, #211747 0, transparent 35%),
+  radial-gradient(ellipse at 85% 82%, #102a42 0, transparent 34%), var(--aura-bg);
+  font-family: 'DM Sans', sans-serif;
+}
+.aura-auth *,.auth-screen * { box-sizing: border-box; }
+.aura-auth h1,.aura-auth h2,.auth-screen h1 { font-family: Manrope, sans-serif; }
+.aura-auth-login { --auth-accent: var(--aura-violet); --auth-accent2: var(--aura-cyan); --auth-glow: rgba(155,135,255,.2); }
+.aura-auth-register { --auth-accent: var(--aura-pink); --auth-accent2: var(--aura-violet); --auth-glow: rgba(255,130,200,.18); }
+.auth-orb,.auth-background-orb { position:absolute; width:390px;height:390px;border-radius:50%;filter:blur(75px);opacity:.22;pointer-events:none;z-index:-1;animation:orbDrift 13s ease-in-out infinite alternate; }
+.auth-orb-one,.orb-one { top:-170px;left:-120px;background:#8061ff; }
+.auth-orb-two,.orb-two { bottom:-190px;right:-100px;background:#36d6e9;animation-delay:-6s; }
+.aura-auth-register .auth-orb-one { background:#fa55b7; }
+.aura-auth-register .auth-orb-two { background:#835bff; }
+.auth-grid { position:absolute;inset:0;z-index:-1;opacity:.16;pointer-events:none;background-image:linear-gradient(rgba(159,172,220,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(159,172,220,.13) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 90%); }
+.auth-particles { position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1; }
+.auth-particles span { position:absolute;left:calc((var(--i) * 7.1%) + 1%);top:calc((var(--i) * 13.7%) + 2%);width:3px;height:3px;border-radius:50%;background:var(--auth-accent);box-shadow:0 0 12px var(--auth-accent);opacity:.55;animation:particleFloat calc(8s + (var(--i) * .3s)) ease-in-out infinite alternate; }
+.aura-auth-layout { width:min(1180px,100%);min-height:690px;display:grid;grid-template-columns:1fr .88fr;border:1px solid var(--aura-border);border-radius:28px;overflow:hidden;background:rgba(9,12,25,.72);box-shadow:0 30px 100px rgba(0,0,0,.38),0 0 80px var(--auth-glow);backdrop-filter:blur(24px);animation:cardEnter .7s cubic-bezier(.2,.75,.2,1) both; }
+.aura-auth-showcase { padding:42px 44px 28px;display:flex;flex-direction:column;position:relative;border-right:1px solid var(--aura-border);background:linear-gradient(145deg,rgba(40,34,78,.48),rgba(13,23,43,.36)); }
+.aura-brand-lockup,.aura-mobile-brand { display:flex;align-items:center;gap:12px; }
+.aura-brand-symbol { width:43px;height:43px;border-radius:14px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#8f7aff,#55ddeb);box-shadow:0 8px 28px rgba(113,114,255,.3);color:#101226;font-size:24px;font-weight:800; }
+.aura-brand-symbol i { position:absolute;width:7px;height:7px;border-radius:50%;background:white;right:7px;top:7px;box-shadow:0 0 9px white; }
+.aura-brand-lockup strong { display:block;font:800 19px Manrope,sans-serif;letter-spacing:3px; }
+.aura-brand-lockup small { display:block;font-size:9px;letter-spacing:4px;color:#a8b3d2;margin-top:2px; }
+.aura-showcase-copy { margin:auto 0;padding:55px 0;max-width:460px; }
+.aura-live-pill { display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(125,223,236,.22);background:rgba(79,213,226,.07);border-radius:30px;padding:9px 12px;font-size:9px;font-weight:700;letter-spacing:1.3px;color:#b9f7fb; }
+.aura-live-pill>span,.aura-footer-dot { width:6px;height:6px;border-radius:50%;background:#65f0c3;box-shadow:0 0 10px #65f0c3; }
+.aura-showcase-copy h2 { font-size:clamp(34px,3.5vw,48px);line-height:1.17;letter-spacing:-1.8px;margin:25px 0 17px;font-weight:800; }
+.aura-showcase-copy h2 em { font-style:normal;background:linear-gradient(90deg,var(--auth-accent),var(--auth-accent2));-webkit-background-clip:text;background-clip:text;color:transparent; }
+.aura-showcase-copy>p { max-width:390px;color:#aab4d0;font-size:14px;line-height:1.8;margin:0; }
+.aura-feature-stack { display:grid;gap:12px;margin-top:30px; }
+.aura-feature { display:flex;align-items:center;gap:13px;padding:14px;border:1px solid rgba(167,181,223,.13);border-radius:15px;background:rgba(255,255,255,.035);transition:transform .25s,border-color .25s,background .25s; }
+.aura-feature:hover { transform:translateX(4px);border-color:var(--auth-accent);background:rgba(255,255,255,.06); }
+.aura-feature-icon { width:38px;height:38px;display:grid;place-items:center;border-radius:12px;flex-shrink:0; }
+.aura-feature-icon.violet { background:rgba(155,135,255,.14);color:#b7a9ff; }
+.aura-feature-icon.cyan { background:rgba(98,229,242,.12);color:#76edf5; }
+.aura-feature-icon.pink { background:rgba(255,130,200,.13);color:#ff9bd4; }
+.aura-feature>div { flex:1;min-width:0; }
+.aura-feature b { display:block;font-size:12px;font-weight:700; }
+.aura-feature small { display:block;font-size:11px;color:#929fbe;margin-top:4px; }
+.aura-feature-check { color:#68e8c1; }
+.aura-showcase-footer { display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:1.3px;color:#7885a5; }
+.aura-showcase-footer>span:last-child { margin-left:auto;letter-spacing:.6px; }
+.aura-auth-panel { padding:43px clamp(26px,4vw,55px);display:flex;flex-direction:column;justify-content:center;min-width:0;background:rgba(9,13,27,.55); }
+.aura-auth-heading { margin:0 0 25px; }
+.aura-heading-icon { width:48px;height:48px;display:grid;place-items:center;border-radius:15px;margin-bottom:18px;color:var(--auth-accent);background:var(--auth-glow);border:1px solid color-mix(in srgb,var(--auth-accent) 34%,transparent);box-shadow:0 0 30px var(--auth-glow); }
+.login-icon { color:#b4a7ff; }
+.register-icon { color:#ff9ad5; }
+.aura-step-label { color:var(--auth-accent);font-size:9px;font-weight:800;letter-spacing:2px;margin-bottom:8px; }
+.aura-auth-heading h1,.aura-auth-panel h1 { font-size:29px;letter-spacing:-1px;line-height:1.2;margin:0 0 9px; }
+.aura-auth-heading p,.aura-auth-panel>p { font-size:12px;line-height:1.7;color:#9ba7c5;margin:0; }
+.aura-auth-switch { display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid var(--aura-border);border-radius:12px;background:rgba(255,255,255,.025);margin-bottom:23px; }
+.aura-auth-switch button { color:#929db9;border:0;background:transparent;border-radius:9px;padding:11px 8px;font:600 12px 'DM Sans',sans-serif;cursor:pointer;transition:.2s; }
+.aura-auth-switch button.selected { color:#fff;background:linear-gradient(110deg,color-mix(in srgb,var(--auth-accent) 24%,#171a31),rgba(80,89,131,.25));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--auth-accent) 30%,transparent); }
+.aura-form { display:grid;gap:16px; }
+.aura-field { display:grid;gap:8px;min-width:0; }
+.aura-field>span { font-size:11px;font-weight:700;color:#d6dcf0; }
+.aura-input-wrap { min-width:0;display:flex;align-items:center;gap:11px;padding:0 13px;height:49px;border:1px solid rgba(157,172,216,.2);border-radius:12px;background:rgba(6,10,23,.52);color:#7f8caf;transition:border-color .22s,box-shadow .22s,background .22s; }
+.aura-input-wrap:focus-within { border-color:var(--auth-accent);box-shadow:0 0 0 3px var(--auth-glow),0 0 22px var(--auth-glow);background:rgba(11,15,31,.85); }
+.aura-input-wrap input { width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f3f5ff;font:500 12px 'DM Sans',sans-serif; }
+.aura-input-wrap input::placeholder { color:#626f91; }
+.aura-input-wrap input:disabled { opacity:.6; }
+.aura-lock-icon { color:#8490b0;font-size:20px;line-height:1; }
+.aura-show-password { display:grid;place-items:center;border:0;background:transparent;color:#7e8aaa;padding:5px;cursor:pointer; }
+.aura-show-password:hover { color:var(--auth-accent); }
+.aura-submit-button { width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;border-radius:12px;margin-top:4px;padding:12px 15px;color:#111329;background:linear-gradient(105deg,var(--auth-accent),var(--auth-accent2));font:800 12px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 9px 25px var(--auth-glow);transition:transform .2s,filter .2s,box-shadow .2s; }
+.aura-submit-button>span:last-child { margin-left:auto;font-size:18px; }
+.aura-submit-button:hover:not(:disabled) { transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 13px 32px var(--auth-glow); }
+.aura-submit-button:disabled,.aura-secondary-button:disabled,.aura-verify-button:disabled { opacity:.55;cursor:not-allowed; }
+.aura-alert,.aura-success-message { display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:11px;font-size:11px;line-height:1.6; }
+.aura-alert { color:#ffb4c0;background:rgba(255,73,112,.08);border:1px solid rgba(255,92,128,.22); }
+.aura-alert>span { display:grid;place-items:center;width:17px;height:17px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;font-size:11px;font-weight:800; }
+.aura-alert p,.aura-success-message p { margin:0; }
+.aura-success-message { color:#9af0d3;background:rgba(50,220,163,.08);border:1px solid rgba(50,220,163,.2); }
+.aura-auth-bottom { text-align:center;color:#8995b4;font-size:11px;margin-top:23px; }
+.aura-auth-bottom button,.auth-switch button { color:var(--auth-accent);font:700 11px 'DM Sans',sans-serif;border:0;background:none;cursor:pointer;margin-left:4px; }
+.aura-security-note { display:flex;align-items:center;justify-content:center;gap:7px;color:#7582a1;font-size:9px;margin-top:22px; }
+.aura-security-note svg { color:#70dfc0; }
+.aura-host-note { text-align:center;color:#677493;font-size:10px;margin-top:13px; }
+.aura-host-note b { color:#b5c0df; }
+.aura-mobile-brand { display:none; }
+.aura-spinner { width:15px;height:15px;border:2px solid rgba(15,19,40,.3);border-top-color:#111329;border-radius:50%;animation:spin .7s linear infinite; }
+.spin { animation:spin .8s linear infinite; }
+.aura-back-link { display:flex;align-items:center;gap:7px;align-self:flex-start;border:0;background:transparent;color:#a4aecb;font:600 11px 'DM Sans',sans-serif;cursor:pointer;margin:-12px 0 22px;padding:6px 0; }
+.aura-back-link:hover { color:var(--auth-accent); }
+.aura-otp-row { display:grid;grid-template-columns: minmax(125px,.8fr) minmax(0,1.2fr);gap:10px;align-items:end; }
+.aura-secondary-button,.aura-verify-button { display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px;border-radius:11px;border:1px solid color-mix(in srgb,var(--auth-accent) 45%,transparent);color:#f2eaff;background:color-mix(in srgb,var(--auth-accent) 12%,transparent);font:700 11px 'DM Sans',sans-serif;cursor:pointer;transition:.2s; }
+.aura-secondary-button:hover:not(:disabled),.aura-verify-button:hover:not(:disabled) { background:color-mix(in srgb,var(--auth-accent) 22%,transparent);transform:translateY(-1px); }
+.aura-otp-field .aura-input-wrap { height:44px; }
+.aura-verify-button { width:100%;min-height:43px;margin-top:-6px; }
+.aura-verified-badge { display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:#8ef0c9;background:rgba(60,221,164,.08);border:1px solid rgba(60,221,164,.22);font-size:11px;font-weight:700; }
+.aura-section-preview { display:flex;justify-content:space-between;align-items:center;margin-top:-8px;padding:9px 11px;border-radius:9px;background:rgba(98,229,242,.06);border:1px solid rgba(98,229,242,.14);font-size:10px;color:#9ba7c5; }
+.aura-section-preview strong { color:#91edf4; }
+.aura-success-panel { width:min(480px,100%);min-height:auto;border:1px solid var(--aura-border);border-radius:24px;background:var(--aura-panel);box-shadow:0 30px 100px rgba(0,0,0,.4); }
+.aura-success-text { margin:8px 0 20px!important; }
+.registration-summary { display:grid;gap:10px;margin:20px 0; }
+.registration-summary>div { display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px;border:1px solid var(--aura-border);border-radius:11px;background:rgba(255,255,255,.03); }
+.registration-summary span { color:#8f9ab8;font-size:11px; }
+.registration-summary strong { color:#f1f4ff;font-size:12px;overflow-wrap:anywhere;text-align:right; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes orbDrift { from { transform:translate3d(0,0,0) scale(1); } to { transform:translate3d(50px,30px,0) scale(1.13); } }
+@keyframes particleFloat { from { transform:translateY(12px);opacity:.2; } to { transform:translateY(-35px);opacity:.7; } }
+@keyframes cardEnter { from { opacity:0;transform:translateY(15px) scale(.99); } to { opacity:1;transform:translateY(0) scale(1); } }
+@media (max-width: 900px) {
+  .aura-auth { padding:20px; }
+  .aura-auth-layout { max-width:570px;grid-template-columns:1fr;min-height:0; }
+  .aura-auth-showcase { display:none; }
+  .aura-auth-panel { padding:32px clamp(22px,6vw,42px); }
+  .aura-mobile-brand { display:flex;margin-bottom:27px; }
+  .aura-mobile-brand strong { font:800 14px Manrope,sans-serif;letter-spacing:2px; }
+  .aura-mobile-brand strong span { color:#9aa7c7;font-size:10px; }
+  .aura-auth-heading h1 { font-size:27px; }
+}
+@media (max-width: 480px) {
+  .aura-auth,.auth-screen { padding:12px;align-items:flex-start; }
+  .aura-auth-layout { border-radius:20px;margin:auto 0; }
+  .aura-auth-panel { padding:24px 18px; }
+  .aura-auth-heading { margin-bottom:19px; }
+  .aura-heading-icon { width:42px;height:42px;margin-bottom:14px; }
+  .aura-auth-heading h1 { font-size:24px; }
+  .aura-input-wrap { height:47px; }
+  .aura-otp-row { grid-template-columns:1fr; }
+  .aura-otp-field .aura-input-wrap { height:47px; }
+  .aura-showcase-footer { font-size:7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important; }
+}
+
+/* Slightly richer AURA opening animation */
+.aura-auth, .aura-opening { animation: auraSceneReveal .85s cubic-bezier(.2,.75,.2,1) both; }
+.aura-brand-symbol { animation: auraLogoGlow 3.4s ease-in-out infinite alternate; }
+.aura-showcase-copy { animation: auraCopyReveal .9s .12s both; }
+.aura-opening { min-height:100vh; width:100%; position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:24px; color:#f5f7ff; background:radial-gradient(ellipse at 50% 38%,#1c2861 0,transparent 42%),radial-gradient(ellipse at 15% 90%,#35145c 0,transparent 38%),#060916; font-family:'DM Sans',sans-serif; }
+.aura-opening-grid { position:absolute; inset:0; opacity:.22; background-image:linear-gradient(rgba(111,156,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(111,156,255,.18) 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent); transform:perspective(500px) rotateX(18deg) scale(1.25); animation:gridBreath 5s ease-in-out infinite alternate; }
+.aura-opening-orb { position:absolute; width:360px; height:360px; border-radius:50%; filter:blur(85px); opacity:.27; pointer-events:none; background:#754bff; animation:orbDrift 8s ease-in-out infinite alternate; }
+.aura-opening-orb.orb-right { right:-130px; bottom:-150px; background:#08cfe8; animation-delay:-3s; }
+.aura-opening-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px; animation:openingContentIn 1s cubic-bezier(.2,.75,.2,1) both; }
+.aura-opening-logo { width:112px; height:112px; position:relative; display:grid; place-items:center; border-radius:32px; color:white; font:800 76px Manrope,sans-serif; font-style:italic; background:linear-gradient(145deg,rgba(121,95,255,.3),rgba(34,218,245,.16)); border:1px solid rgba(174,194,255,.45); box-shadow:0 0 45px rgba(105,106,255,.3),inset 0 0 28px rgba(99,219,255,.12); animation:logoHover 3s ease-in-out infinite; }
+.aura-opening-logo:before,.aura-opening-logo:after { content:''; position:absolute; inset:-12px; border:1px solid rgba(92,218,255,.45); border-radius:38px; transform:rotate(25deg); animation:orbitLine 7s linear infinite; }
+.aura-opening-logo:after { inset:-21px; border-color:rgba(168,112,255,.45); transform:rotate(-28deg); animation-direction:reverse; }
+.aura-opening-title { margin:0; font:800 clamp(30px,5vw,48px) Manrope,sans-serif; letter-spacing:8px; }
+.aura-opening-title span { display:block; font-size:12px; letter-spacing:9px; color:#8defff; margin-top:9px; }
+.aura-opening-tagline { color:#aab6d8; font-size:13px; letter-spacing:2px; margin:2px 0 10px; }
+.aura-opening-progress { width:min(270px,70vw); height:4px; overflow:hidden; border-radius:9px; background:rgba(255,255,255,.12); }
+.aura-opening-progress span { display:block; width:38%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#8a39ff,#31dff3); box-shadow:0 0 15px #4bdbff; animation:progressSweep 2.2s ease-in-out infinite; }
+.aura-opening-caption { color:#8290b5; font-size:11px; letter-spacing:1px; }
+@keyframes auraSceneReveal { from { opacity:0; } to { opacity:1; } }
+@keyframes auraLogoGlow { from { box-shadow:0 8px 28px rgba(113,114,255,.25); } to { box-shadow:0 8px 36px rgba(54,218,239,.42); } }
+@keyframes auraCopyReveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes openingContentIn { from { opacity:0; transform:translateY(16px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes logoHover { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-8px) rotate(2deg); } }
+@keyframes orbitLine { to { rotate:360deg; } }
+@keyframes gridBreath { from { opacity:.12; } to { opacity:.27; } }
+@keyframes progressSweep { 0% { transform:translateX(-120%); } 100% { transform:translateX(360%); } }
+@media (prefers-reduced-motion: reduce) { .aura-auth,.aura-opening,.aura-opening *,.aura-brand-symbol,.aura-showcase-copy { animation:none !important; } }
+
+/* Embedded AURA authentication screen: premium login + registration UI */
+.aura-auth-layout-embedded { width:min(1180px,100%); min-height:690px; }
+.aura-auth-layout-embedded .aura-auth-panel { max-height:calc(100vh - 56px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(146,132,255,.4) transparent; }
+.aura-auth-layout-embedded .aura-auth-panel::-webkit-scrollbar { width:5px; }
+.aura-auth-layout-embedded .aura-auth-panel::-webkit-scrollbar-thumb { background:rgba(146,132,255,.4); border-radius:8px; }
+.aura-auth-layout-embedded .aura-field-hint { color:#8793b2; font-size:10px; line-height:1.5; margin-top:-2px; }
+.aura-auth-layout-embedded .aura-field-hint b { color:#c5b9ff; }
+.aura-auth-layout-embedded .aura-notice { color:#b5f3ff; background:rgba(42,190,220,.08); border-color:rgba(77,218,240,.24); }
+.aura-auth-layout-embedded .aura-send-otp { width:100%; min-height:44px; }
+.aura-auth-layout-embedded .aura-form { gap:14px; }
+.aura-auth-layout-embedded .aura-auth-heading { margin-bottom:21px; }
+.aura-auth-layout-embedded .aura-auth-bottom { margin-top:18px; }
+.aura-auth-footer-note { margin-top:13px; text-align:center; color:#657392; font-size:9px; letter-spacing:.3px; }
+.aura-auth-layout-embedded .aura-submit-button { color:#080e25; }
+.aura-auth-layout-embedded .aura-show-password { flex:0 0 auto; }
+.aura-auth-layout-embedded input::placeholder { opacity:1; }
+@media (max-width:900px) {
+  .aura-auth-layout-embedded { width:min(620px,100%); max-height:calc(100vh - 28px); overflow:hidden; }
+  .aura-auth-layout-embedded .aura-auth-panel { max-height:calc(100vh - 30px); }
+}
+@media (max-width:520px) {
+  .aura-auth-layout-embedded { max-height:calc(100dvh - 20px); }
+  .aura-auth-layout-embedded .aura-auth-panel { max-height:calc(100dvh - 20px); padding:22px 17px; }
+  .aura-auth-layout-embedded .aura-mobile-brand { margin-bottom:18px; }
+  .aura-auth-layout-embedded .aura-auth-heading { margin-bottom:16px; }
+  .aura-auth-layout-embedded .aura-auth-switch { margin-bottom:17px; }
+  .aura-auth-layout-embedded .aura-form { gap:12px; }
+}
