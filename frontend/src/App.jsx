@@ -685,17 +685,36 @@ function AuthScreen({
     return () => window.removeEventListener("beforeinstallprompt", captureInstallPrompt);
   }, []);
 
-  const handleInstallAURA = async () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
-      if (choice?.outcome === "accepted") setInstallPrompt(null);
-      return;
-    }
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
-    setShowIOSInstall(isIOS || !installPrompt);
-  };
+const handleInstallAURA = async () => {
+  const isAndroid = /android/i.test(navigator.userAgent);
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
+  // Android: Download APK directly
+  if (isAndroid) {
+    window.location.href =
+      "https://github.com/mahamad-Salman07/AURA-CAMPUS/releases/download/v1.0.1/app-debug.apk";
+    return;
+  }
+
+  // iPhone/iPad: Show installation instructions
+  if (isIOS && !window.navigator.standalone) {
+    setShowIOSInstall(true);
+    return;
+  }
+
+  // Other devices: PWA installation
+  if (installPrompt) {
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+
+    if (choice?.outcome === "accepted") {
+      setInstallPrompt(null);
+    }
+    return;
+  }
+
+  setShowIOSInstall(true);
+};
   const [roll, setRoll] = useState("24AFAID");
 
   const [name, setName] = useState("");
