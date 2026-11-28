@@ -9,8 +9,7 @@ import {
 import { supabase } from "../lib/supabase.js";
 import "./AuthPremium.css";
 
-const isValidRollNumber = (value) =>
-  /^24AFAID(?:00[1-9]|0[1-9]\d|1(?:0\d|1[0-4]))$/i.test(value.trim());
+const isValidRollNumber = (value) => /^24AFAID\d{3,}$/i.test(String(value || "").trim());
 
 export default function Login({
   onLogin,
@@ -19,7 +18,9 @@ export default function Login({
   error: externalError = "",
   settings = {},
 }) {
-  const [rollNumber, setRollNumber] = useState("");
+  const [rollDigits, setRollDigits] = useState("");
+  const [hostMode, setHostMode] = useState(false);
+  const rollNumber = `24AFAID${rollDigits.replace(/\D/g, "")}`;
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,8 +30,8 @@ export default function Login({
     event.preventDefault();
     setLocalError("");
 
-    const enteredUsername = rollNumber.trim();
-    if (!enteredUsername || !password) {
+    const enteredUsername = hostMode ? "host" : rollNumber;
+    if ((!hostMode && !rollDigits.trim()) || !password) {
       setLocalError("Enter your roll number and password.");
       return;
     }
@@ -98,7 +99,7 @@ export default function Login({
 
       if (!isValidRollNumber(normalizedRoll)) {
         setLocalError(
-          "Enter a valid student roll number from 24AFAID001 to 24AFAID114."
+          "Enter at least three roll-number digits after the fixed prefix."
         );
         return;
       }
@@ -217,23 +218,24 @@ export default function Login({
               <label className="aura-field">
                 <span className="aura-label">Student roll number</span>
                 <span className="aura-input-wrap">
-                  <span className="aura-input-icon" aria-hidden="true">
-                    <Users size={17} />
-                  </span>
+                  {!hostMode && <span className="aura-roll-prefix">24AFAID</span>}
                   <input
                     className="aura-input"
                     type="text"
-                    value={rollNumber}
+                    value={rollDigits}
                     onChange={(event) =>
-                      setRollNumber(event.target.value.toUpperCase())
+                      setRollDigits(hostMode ? event.target.value : event.target.value.replace(/\D/g, ""))
                     }
-                    placeholder="24AFAID001"
+                    placeholder={hostMode ? "Host username" : "Enter roll number digits"}
                     autoComplete="username"
                     aria-label="Student roll number"
                     required
                   />
                 </span>
               </label>
+              <button className="aura-resend" type="button" onClick={() => { setHostMode((value) => !value); setRollDigits(""); }} aria-label="Toggle host login">
+                {hostMode ? "Student sign in" : "Host sign in"}
+              </button>
 
               <label className="aura-field">
                 <span className="aura-label">Password</span>

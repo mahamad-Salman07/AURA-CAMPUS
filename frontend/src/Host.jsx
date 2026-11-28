@@ -9,6 +9,7 @@ import {
   Clock3,
   GraduationCap,
   LayoutDashboard,
+  Mail,
   LogOut,
   Menu,
   Plus,
@@ -73,6 +74,11 @@ const HOST_NAV = [
     id: "settings",
     label: "Settings",
     icon: Settings,
+  },
+  {
+    id: "support",
+    label: "Support requests",
+    icon: Mail,
   },
 ];
 
@@ -2179,6 +2185,14 @@ function HostSettings({
    HOST APP
 ========================================================= */
 
+function HostSupportRequests() {
+  const [requests, setRequests] = useState(() => { try { return JSON.parse(localStorage.getItem("aura_support_requests") || "[]"); } catch { return []; } });
+  const [filter, setFilter] = useState("All");
+  const update = (id, status) => { const next=requests.map(r=>r.id===id?{...r,status}:r);setRequests(next);localStorage.setItem("aura_support_requests",JSON.stringify(next)); };
+  const visible = requests.filter(r=>filter==="All"||r.status===filter);
+  return <section className="host-page"><div className="host-page-heading"><div><h1>Support requests</h1><p>Student help and customer service submissions</p></div><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Open</option><option>In progress</option><option>Resolved</option></select></div>{visible.length===0?<div className="host-card"><p>No support requests in this browser yet.</p></div>:visible.map(r=><article className="host-card" key={r.id} style={{marginBottom:14,padding:20}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><strong>{r.subject}</strong><p>{r.category} · {r.roll} · {r.name}</p><small>{new Date(r.createdAt).toLocaleString()}</small></div><select value={r.status} onChange={e=>update(r.id,e.target.value)}><option>Open</option><option>In progress</option><option>Resolved</option></select></div><p style={{whiteSpace:"pre-wrap",marginTop:12}}>{r.message}</p><small>{r.email}</small></article>)}</section>;
+}
+
 export default function HostApp({
   session,
   onLogout,
@@ -2200,6 +2214,7 @@ export default function HostApp({
 }) {
   const [page, setPage] =
     useState("dashboard");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] =
     useState(false);
@@ -2423,7 +2438,7 @@ export default function HostApp({
               <button
                 type="button"
                 className="host-logout-btn"
-                onClick={onLogout}
+                onClick={() => setShowLogoutConfirm(true)}
                 title="Logout"
               >
                 <LogOut size={18} />
@@ -2519,17 +2534,13 @@ export default function HostApp({
 
             {page ===
               "settings" && (
-              <HostSettings
-                settings={
-                  settings
-                }
-                setSettings={
-                  setSettings
-                }
-              />
+              <HostSettings settings={settings} setSettings={setSettings} />
             )}
+
+            {page === "support" && <HostSupportRequests />}
           </main>
         </div>
+      {showLogoutConfirm && <div className="host-logout-overlay"><div className="host-logout-card"><div className="host-logout-logo">A</div><h2>Log out of AURA?</h2><p>You'll need to sign in again to access the Host panel.</p><div><button type="button" onClick={()=>setShowLogoutConfirm(false)}>Cancel</button><button type="button" className="host-logout-danger" onClick={onLogout}>Log out</button></div></div></div>}
       </div>
     </>
   );
@@ -4449,4 +4460,12 @@ const HOST_STYLES = `
     grid-template-columns: 1fr;
   }
 }
+.host-logout-overlay { position:fixed; inset:0; z-index:9999; background:rgba(4,8,15,.72); backdrop-filter:blur(8px); display:grid; place-items:center; padding:20px; }
+.host-logout-card { width:min(420px,100%); background:#101b2b; border:1px solid rgba(255,255,255,.12); border-radius:24px; padding:28px; text-align:center; color:#f5f7fb; box-shadow:0 24px 80px rgba(0,0,0,.4); }
+.host-logout-logo { width:56px; height:56px; border-radius:18px; margin:0 auto 16px; display:grid; place-items:center; background:linear-gradient(135deg,#8b5cf6,#06b6d4); font-size:28px; font-weight:900; }
+.host-logout-card p { color:#aab6c8; }
+.host-logout-card > div:last-child { display:flex; justify-content:center; gap:10px; margin-top:22px; }
+.host-logout-card button { border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:12px 16px; background:#182438; color:inherit; cursor:pointer; }
+.host-logout-card .host-logout-danger { background:#b4233c; border-color:#b4233c; }
+
 `;

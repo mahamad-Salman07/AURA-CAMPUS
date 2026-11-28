@@ -197,3 +197,44 @@
   .aura-auth-layout-embedded .aura-auth-switch { margin-bottom:17px; }
   .aura-auth-layout-embedded .aura-form { gap:12px; }
 }
+
+/* AURA cross-platform install button */
+.aura-install-app-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid rgba(75, 215, 196, .32);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(27, 178, 157, .12), rgba(123, 92, 246, .12));
+  color: #f4f7ff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.aura-install-app-button:hover { transform: translateY(-2px); border-color: rgba(75, 215, 196, .65); box-shadow: 0 8px 28px rgba(53, 210, 188, .12); }
+.aura-install-app-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px; background: linear-gradient(135deg, #27d6d4, #8058ff); font-weight: 900; font-size: 20px; color: #071326; }
+.aura-install-app-button strong, .aura-install-app-button small { display: block; }
+.aura-install-app-button small { margin-top: 3px; color: #9eabc8; font-size: 11px; }
+.aura-install-arrow { margin-left: auto; color: #65e4d0; font-size: 22px; }
+.aura-install-help { position: fixed; z-index: 10000; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 30px)); padding: 25px; border: 1px solid rgba(75, 215, 196, .4); border-radius: 22px; background: #10182b; color: #f4f7ff; box-shadow: 0 25px 80px #0009; }
+.aura-install-help>button { position: absolute; right: 14px; top: 12px; border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
+.aura-install-help p { color: #c0c9dc; line-height: 1.6; font-size: 14px; }
+
+
+/* Compact animated AURA brand + install link at the top of auth screen */
+.aura-auth-panel { position:relative; }
+.aura-auth-top-brand { display:flex; align-items:center; gap:9px; align-self:flex-end; margin:0 0 22px; }
+.aura-auth-top-logo { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; position:relative; border-radius:11px; background:linear-gradient(135deg,#8f7aff,#55ddeb); color:#101226; font:800 20px Manrope,sans-serif; box-shadow:0 0 18px rgba(113,114,255,.32); animation:auraTopLogoFloat 3s ease-in-out infinite; }
+.aura-auth-top-logo i { position:absolute; width:5px;height:5px;border-radius:50%;background:#fff;right:5px;top:5px;box-shadow:0 0 7px #fff; }
+.aura-auth-top-name strong,.aura-auth-top-name small { display:block; }
+.aura-auth-top-name strong { font:800 12px Manrope,sans-serif;letter-spacing:2px;color:#f5f6ff; }
+.aura-auth-top-name small { margin-top:2px;font-size:8px;letter-spacing:3px;color:#98a6c5; }
+.aura-auth-install-link { display:grid;place-items:center;width:32px;height:32px;margin-left:2px;border-radius:10px;border:1px solid rgba(75,215,196,.38);background:rgba(45,208,194,.09);color:#72e7d5;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s; }
+.aura-auth-install-link:hover { transform:translateY(-2px);border-color:#72e7d5;box-shadow:0 0 18px rgba(75,215,196,.2); }
+.aura-auth-install-symbol { font-size:22px;line-height:1; }
+@keyframes auraTopLogoFloat { 0%,100% {transform:translateY(0);box-shadow:0 0 18px rgba(113,114,255,.32);} 50% {transform:translateY(-3px);box-shadow:0 0 24px rgba(54,218,239,.4);} }
+@media (max-width:900px) { .aura-auth-top-brand { margin-bottom:18px; } }
+@media (prefers-reduced-motion:reduce) { .aura-auth-top-logo { animation:none!important; } }

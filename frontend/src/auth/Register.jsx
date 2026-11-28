@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Check,
   ShieldCheck,
@@ -16,10 +16,7 @@ import {
 import { Showcase } from "./Login.jsx";
 import "./AuthPremium.css";
 
-const isValidRollNumber = (value) =>
-  /^24AFAID(?:00[1-9]|0[1-9]\d|1(?:0\d|1[0-4]))$/i.test(
-    String(value || "").trim()
-  );
+const isValidRollNumber = (value) => /^24AFAID\d{3,}$/i.test(String(value || "").trim());
 
 const isValidEmail = (value) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
@@ -41,7 +38,8 @@ export default function Register({
   error: externalError = "",
 }) {
   const [fullName, setFullName] = useState("");
-  const [rollNumber, setRollNumber] = useState("");
+  const [rollDigits, setRollDigits] = useState("");
+  const rollNumber = `24AFAID${rollDigits.replace(/\D/g, "")}`;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -51,6 +49,15 @@ export default function Register({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [localError, setLocalError] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(0);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = setTimeout(() => setResendSeconds((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendSeconds]);
+
+  const passwordStrong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(password);
 
   const isBusy = busy || externalLoading;
   const switchToLogin = () => (onSwitch || onBack)?.();
@@ -71,7 +78,7 @@ export default function Register({
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!isValidRollNumber(normalizedRoll)) {
-      setLocalError("Enter a valid roll number from 24AFAID001 to 24AFAID114.");
+      setLocalError("Enter at least three digits after the fixed prefix.");
       return;
     }
     if (!fullName.trim()) {
@@ -95,6 +102,7 @@ export default function Register({
         return;
       }
       setOtpSent(true);
+      setResendSeconds(30);
       setVerified(false);
       setOtp("");
       setMessage("Verification code sent. Check your inbox and spam folder.");
@@ -148,7 +156,7 @@ export default function Register({
     }
     if (!isValidEmail(normalizedEmail)) return setLocalError("Enter a valid email address.");
     if (!verified) return setLocalError("Verify your email before creating your account.");
-    if (password.length < 6) return setLocalError("Use a password with at least six characters.");
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(password)) return setLocalError("Use 8+ characters with uppercase, lowercase, number and symbol.");
     if (!supabase) return setLocalError("Registration is not configured. Check your application settings.");
 
     setBusy(true);
@@ -286,20 +294,20 @@ export default function Register({
               <label className="aura-field">
                 <span className="aura-label">Student roll number</span>
                 <span className="aura-input-wrap">
-                  <span className="aura-input-icon"><Users size={17} /></span>
+                  <span className="aura-roll-prefix">24AFAID</span>
                   <input
                     className="aura-input"
-                    value={rollNumber}
+                    value={rollDigits}
                     onChange={(event) => {
-                      setRollNumber(event.target.value.toUpperCase());
+                      setRollDigits(event.target.value.replace(/\D/g, ""));
                       resetOtp();
                     }}
-                    placeholder="24AFAID001"
+                    placeholder="Enter roll number digits"
                     autoComplete="username"
                     required
                   />
                 </span>
-                <small className="aura-field-hint">Roll numbers: 24AFAID001 – 24AFAID114</small>
+                <small className="aura-field-hint">Prefix is fixed. Enter only the digits of your roll number.</small>
               </label>
 
               <label className="aura-field">
@@ -329,7 +337,7 @@ export default function Register({
                       setEmail(event.target.value);
                       resetOtp();
                     }}
-                    placeholder="you@gmail.com"
+                    placeholder="only Enter Email Address"
                     autoComplete="email"
                     required
                   />
@@ -372,6 +380,11 @@ export default function Register({
                   </span>
                 </label>
               )}
+              {otpSent && !verified && (
+                <button className="aura-resend" type="button" onClick={sendOtp} disabled={isBusy || resendSeconds > 0}>
+                  {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : "Resend verification code"}
+                </button>
+              )}
 
               <label className="aura-field">
                 <span className="aura-label">Password</span>
@@ -382,7 +395,7 @@ export default function Register({
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Create a password (6+ characters)"
+                    placeholder="Create a strong password (8+ characters)"
                     autoComplete="new-password"
                     required
                   />
@@ -395,7 +408,9 @@ export default function Register({
                     {showPassword ? "Hide" : "Show"}
                   </button>
                 </span>
-                <small className="aura-field-hint">Use at least 6 characters.</small>
+                <small className={`aura-field-hint ${passwordStrong ? "password-strong" : ""}`}>
+                  {passwordStrong ? "Strong password ✓" : "8+ characters with uppercase, lowercase, number and symbol."}
+                </small>
               </label>
 
               {!verified && (

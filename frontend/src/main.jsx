@@ -23,6 +23,22 @@ import "./aura-theme.css";
  * ============================================================
  */
 
+
+// Copy/selection deterrence for the app UI. Inputs and textareas remain usable.
+if (typeof document !== "undefined") {
+  document.addEventListener("contextmenu", (event) => {
+    if (!event.target.closest("input, textarea, [contenteditable='true']")) event.preventDefault();
+  });
+  document.addEventListener("copy", (event) => {
+    if (!event.target.closest("input, textarea, [contenteditable='true']")) event.preventDefault();
+  });
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && ["c", "x", "u", "s"].includes(key) &&
+        !event.target.closest("input, textarea, [contenteditable='true']")) event.preventDefault();
+  });
+}
+
 const rootElement =
   document.getElementById("root");
 

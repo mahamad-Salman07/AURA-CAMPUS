@@ -4,6 +4,7 @@ import "./auth/Auth.css";
 import OpeningAnimation from "./auth/OpeningAnimation.jsx";
 
 import Dashboard from "./Dashboard.jsx";
+import { AttendanceReports, AnnouncementsPage, SupportTicketsPage, HostAnnouncementsPage, HostSupportRequestsPage } from "./FeaturePages.jsx";
 import { supabase } from "./lib/supabase.js";
 import { sendStudentOtp, verifyStudentOtp } from "./services/studentService.js";
 
@@ -26,6 +27,8 @@ import {
   Clock3,
 
   GraduationCap,
+
+  Headphones,
 
   LayoutDashboard,
 
@@ -308,12 +311,12 @@ function getInitials(name = "") {
 
 function isValidRollNumber(roll) {
 
-  return /^24AFAID(00[1-9]|0[1-5][0-9]|0[6-9][0-9]|1[0-1][0-4])$/.test(
+  return /^24AFAID\d{3,}$/.test(String(roll || "").trim().toUpperCase());
 
-    roll
+}
 
-  );
-
+function isStrongAuraPassword(password = "") {
+  return password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
 }
 
 function getSectionFromRoll(roll) {
@@ -457,6 +460,12 @@ export default function App() {
   useEffect(() => {
     // Do not trust old local sessions; authentication must come from Supabase.
     // Keep any legacy student data untouched until it can be safely migrated.
+  }, []);
+
+  useEffect(() => {
+    const handlePageHide = () => { if (localStorage.getItem("aura_remember_me") === "false" && supabase) supabase.auth.signOut(); };
+    window.addEventListener("pagehide", handlePageHide);
+    return () => window.removeEventListener("pagehide", handlePageHide);
   }, []);
 
   useEffect(() => {
@@ -625,6 +634,8 @@ export default function App() {
 
       session={session}
 
+      setSession={setSession}
+
       onLogout={logout}
 
       attendance={attendance}
@@ -662,8 +673,30 @@ function AuthScreen({
 }) {
 
   const [isRegister, setIsRegister] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showIOSInstall, setShowIOSInstall] = useState(false);
 
-  const [roll, setRoll] = useState("");
+  useEffect(() => {
+    const captureInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    window.addEventListener("beforeinstallprompt", captureInstallPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", captureInstallPrompt);
+  }, []);
+
+  const handleInstallAURA = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice?.outcome === "accepted") setInstallPrompt(null);
+      return;
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+    setShowIOSInstall(isIOS || !installPrompt);
+  };
+
+  const [roll, setRoll] = useState("24AFAID");
 
   const [name, setName] = useState("");
 
@@ -673,10 +706,20 @@ function AuthScreen({
   const [emailVerified, setEmailVerified] = useState(false);
 
   const [password, setPassword] = useState("");
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryRoll, setRecoveryRoll] = useState("24AFAID");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryOtp, setRecoveryOtp] = useState("");
+  const [recoveryOtpSent, setRecoveryOtpSent] = useState(false);
+  const [recoveryNewPassword, setRecoveryNewPassword] = useState("");
+  const [recoveryConfirmed, setRecoveryConfirmed] = useState(false);
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => localStorage.getItem("aura_remember_me") !== "false");
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  useEffect(() => { if (otpCooldown <= 0) return; const timer = setTimeout(() => setOtpCooldown((v) => Math.max(0, v - 1)), 1000); return () => clearTimeout(timer); }, [otpCooldown]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -684,6 +727,7 @@ function AuthScreen({
 
     const username = roll.trim().toLowerCase();
     if (username === "host") {
+      if (isRegister) { setError("Host can only sign in. Student registration is for students."); return; }
       const hostEmail = String(import.meta.env.VITE_AURA_HOST_EMAIL || "").trim();
       if (isRegister) {
         setError("Host registration is disabled. Use the existing Host account.");
@@ -733,7 +777,7 @@ function AuthScreen({
 
     if (!isValidRollNumber(normalizedRoll)) {
 
-      setError("Enter a valid roll number from 24AFAID001 to 24AFAID114.");
+      setError("Enter a roll number beginning with 24AFAID followed by at least three digits.");
 
       return;
 
@@ -757,8 +801,8 @@ function AuthScreen({
           setError("Enter your email address.");
           return;
         }
-        if (password.length < 6) {
-          setError("Password must contain at least 6 characters.");
+        if (!isStrongAuraPassword(password)) {
+          setError("Use at least 8 characters with uppercase, lowercase, a number and a special character.");
           return;
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -778,6 +822,7 @@ function AuthScreen({
             return;
           }
           setOtpSent(true);
+          setOtpCooldown(30);
           setError("OTP sent. Check your inbox and spam folder, then enter the code.");
           return;
         }
@@ -970,7 +1015,13 @@ function AuthScreen({
         </aside>
 
         <section className="aura-auth-panel">
-          <div className="aura-mobile-brand"><div className="aura-brand-symbol"><span>A</span><i /></div><strong>AURA <span>CAMPUS</span></strong></div>
+          <div className="aura-auth-top-brand">
+            <div className="aura-auth-top-logo"><span>A</span><i /></div>
+            <div className="aura-auth-top-name"><strong>AURA</strong><small>CAMPUS</small></div>
+            <button type="button" className="aura-auth-install-link" onClick={handleInstallAURA} aria-label="Install AURA Campus" title="Install AURA Campus">
+              <span className="aura-auth-install-symbol">↓</span>
+            </button>
+          </div>
           <div className="aura-auth-heading">
             <div className={`aura-heading-icon ${isRegister ? "register-icon" : "login-icon"}`}>{isRegister ? <UserPlus size={22} /> : <LogIn size={22} />}</div>
             <div className="aura-step-label">{isRegister ? "GET STARTED" : "YOUR SPACE AWAITS"}</div>
@@ -979,42 +1030,66 @@ function AuthScreen({
           </div>
 
           <div className="aura-auth-switch" role="tablist" aria-label="Account action">
-            <button type="button" role="tab" aria-selected={!isRegister} className={!isRegister ? "selected" : ""} onClick={() => { setIsRegister(false); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); }}>Sign in</button>
-            <button type="button" role="tab" aria-selected={isRegister} className={isRegister ? "selected" : ""} onClick={() => { setIsRegister(true); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); }}>Create account</button>
+            <button type="button" role="tab" aria-selected={!isRegister} className={!isRegister ? "selected" : ""} onClick={() => { setRoll("24AFAID"); setIsRegister(false); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); }}>Sign in</button>
+            <button type="button" role="tab" aria-selected={isRegister} className={isRegister ? "selected" : ""} onClick={() => { setRoll("24AFAID"); setIsRegister(true); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); }}>Create account</button>
           </div>
+
+          {recoveryMode && <div className="aura-recovery-overlay" role="dialog" aria-modal="true" aria-labelledby="aura-recovery-title">
+            <section className="aura-recovery-card">
+              <button className="aura-recovery-close" type="button" aria-label="Close" onClick={() => {setRecoveryMode(false);setRecoveryConfirmed(false);setRecoveryOtpSent(false);setError("");}}>×</button>
+              <div className="aura-heading-icon login-icon"><ShieldCheck size={22}/></div>
+              <h2 id="aura-recovery-title">Reset your password</h2>
+              <p>Verify your registered email with a 6-digit code.</p>
+              {!recoveryConfirmed ? <>
+                <label className="aura-field"><span>Student roll number</span><div className="aura-input-wrap"><span className="aura-roll-prefix">24AFAID</span><input value={recoveryRoll.replace(/^24AFAID/i,"")} inputMode="numeric" maxLength={3} onChange={e=>setRecoveryRoll("24AFAID"+e.target.value.replace(/\D/g,"").slice(0,3))} placeholder="Enter 3 digits"/></div></label>
+                {recoveryOtpSent && <><div className="aura-recovery-email">Code sent to <b>{recoveryEmail}</b></div><label className="aura-field"><span>6-digit verification code</span><div className="aura-input-wrap"><ShieldCheck size={18}/><input inputMode="numeric" maxLength={6} value={recoveryOtp} onChange={e=>setRecoveryOtp(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="000000"/></div></label><label className="aura-field"><span>New password</span><div className="aura-input-wrap"><span className="aura-lock-icon">⌑</span><input type="password" value={recoveryNewPassword} onChange={e=>setRecoveryNewPassword(e.target.value)} placeholder="Create a new password" autoComplete="new-password"/></div></label></>}
+                <button className="aura-submit-button" type="button" disabled={isSubmitting} onClick={async()=>{setError("");setIsSubmitting(true);try{if(!supabase)throw new Error("Supabase is not configured.");const r=recoveryRoll.trim().toUpperCase();if(!isValidRollNumber(r))throw new Error("Enter your 3-digit roll number.");if(!recoveryOtpSent){const {data,error:lookupError}=await supabase.from("student_profiles").select("email").eq("roll_number",r).maybeSingle();if(lookupError||!data?.email)throw new Error("No registered account found for this roll number.");const em=String(data.email).trim().toLowerCase();const {error:sendError}=await supabase.auth.resetPasswordForEmail(em);if(sendError)throw sendError;setRecoveryEmail(em);setRecoveryOtpSent(true);setError("Recovery code sent. Check your email and spam folder.");}else{if(!/^\d{6}$/.test(recoveryOtp))throw new Error("Enter the 6-digit code.");if(recoveryNewPassword.length<8||!/[A-Z]/.test(recoveryNewPassword)||!/[a-z]/.test(recoveryNewPassword)||!/[0-9]/.test(recoveryNewPassword)||!/[^A-Za-z0-9]/.test(recoveryNewPassword))throw new Error("Password must be 8+ characters and include uppercase, lowercase, number and symbol.");const {error:verifyError}=await supabase.auth.verifyOtp({email:recoveryEmail,token:recoveryOtp,type:"recovery"});if(verifyError)throw verifyError;const {error:updateError}=await supabase.auth.updateUser({password:recoveryNewPassword});if(updateError)throw updateError;setRecoveryMode(false);setRecoveryOtpSent(false);setRecoveryOtp("");setRecoveryNewPassword("");setError("Password reset successfully. Sign in with your new password.");}}catch(e){setError(e?.message||"Password reset failed. Please try again.");}finally{setIsSubmitting(false);}}}>{isSubmitting?"Please wait…":recoveryOtpSent?"Verify code & reset password":"Send recovery code"}</button>
+                {error && <div className="aura-alert" role="status"><span>!</span><p>{error}</p></div>}
+              </> : null}
+            </section>
+          </div>}
 
           <form className="aura-form" onSubmit={submit}>
             <label className="aura-field">
               <span>Student roll number</span>
-              <div className="aura-input-wrap"><Users size={18} /><input value={roll} onChange={(event) => { setRoll(event.target.value.toUpperCase()); setOtpSent(false); setEmailVerified(false); setOtp(""); }} placeholder="24AFAID001" autoComplete="username" /></div>
-              {isRegister && <small className="aura-field-hint">Roll numbers: 24AFAID001 – 24AFAID114</small>}
+              <div className="aura-input-wrap aura-roll-wrap">
+                <Users size={18} />
+                {roll.toLowerCase() === "host" ? <input value="host" onChange={(event) => { setRoll(event.target.value.toLowerCase()); setError(""); }} placeholder="Enter 3 digits only" autoComplete="username" /> : <>
+                  <span className="aura-roll-prefix">24AFAID</span>
+                  <input value={roll.replace(/^24AFAID/i, "")} onChange={(event) => { const value = event.target.value.trim(); if (/^[a-zA-Z]*$/.test(value) && value.length > 0) setRoll(value.toLowerCase()); else { const digits = value.replace(/\D/g, "").slice(0, 3); setRoll(`24AFAID${digits}`); } setOtpSent(false); setEmailVerified(false); setOtp(""); }} placeholder="Enter 3 digits only" autoComplete="username" inputMode="text" />
+                </>}
+              </div>
+              {isRegister && <small className="aura-field-hint">The 24AFAID prefix is fixed. Enter only three digits.</small>}
             </label>
 
             {isRegister && <>
               <label className="aura-field"><span>Full name</span><div className="aura-input-wrap"><CircleUserRound size={18} /><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your full name" autoComplete="name" /></div></label>
-              <label className="aura-field"><span>Email address</span><div className="aura-input-wrap"><span className="aura-at-icon">@</span><input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setOtpSent(false); setEmailVerified(false); setOtp(""); }} placeholder="you@example.com" autoComplete="email" /></div></label>
+              <label className="aura-field"><span>Email address</span><div className="aura-input-wrap"><span className="aura-at-icon">@</span><input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setOtpSent(false); setEmailVerified(false); setOtp(""); }} placeholder="only Enter Email Address" autoComplete="email" /></div></label>
 
               <div className={`aura-otp-status ${emailVerified ? "verified" : otpSent ? "sent" : ""}`}>
                 <span className="aura-otp-status-icon">{emailVerified ? <Check size={16} /> : <ShieldCheck size={16} />}</span>
                 <div><b>{emailVerified ? "Email verified" : otpSent ? "Verification code sent" : "Verify your email"}</b><small>{emailVerified ? "Your email is confirmed. You can create your account." : otpSent ? `Enter the 6-digit code sent to ${email.trim() || "your email"}.` : "We’ll send a one-time code to confirm it’s yours."}</small></div>
                 {emailVerified && <Check size={18} className="aura-verified-check" />}
               </div>
-              {otpSent && !emailVerified && <label className="aura-field"><span>6-digit verification code</span><div className="aura-input-wrap aura-otp-input"><ShieldCheck size={18} /><input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" /></div></label>}
+              {otpSent && !emailVerified && <><label className="aura-field"><span>6-digit verification code</span><div className="aura-input-wrap aura-otp-input"><ShieldCheck size={18} /><input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" /></div></label><button type="button" className="aura-link" disabled={isSubmitting || otpCooldown > 0} onClick={async()=>{setError("");setIsSubmitting(true);try{const r=await sendStudentOtp(email.trim(),roll.trim().toUpperCase());if(!r?.success)throw new Error(r?.message||"Resend failed");setOtp("");setOtpCooldown(30);setError("A new verification code was sent.");}catch(e){setError(e?.message||"Could not resend code.");}finally{setIsSubmitting(false);}}}>{otpCooldown>0?`Resend OTP in ${otpCooldown}s`:"Resend OTP"}</button></>}
             </>}
 
-            <label className="aura-field"><span>Password</span><div className="aura-input-wrap"><span className="aura-lock-icon">⌑</span><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? "Create a password (6+ characters)" : "Enter your password"} autoComplete={isRegister ? "new-password" : "current-password"} /><button className="aura-show-password" type="button" onClick={() => setShowPassword((v) => !v)}>{showPassword ? "Hide" : "Show"}</button></div>{isRegister && <small className="aura-field-hint">Use at least 6 characters.</small>}</label>
+            <label className="aura-field"><span>Password</span><div className="aura-input-wrap"><span className="aura-lock-icon">⌑</span><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? "Create a strong password" : "Enter your password"} autoComplete={isRegister ? "new-password" : "current-password"} /><button className="aura-show-password" type="button" onClick={() => setShowPassword((v) => !v)}>{showPassword ? "Hide" : "Show"}</button></div>{isRegister && <div className="aura-password-guidance"><small>Use 8+ characters including uppercase, lowercase, a number and a symbol.</small><div className="aura-password-checks">{[[password.length >= 8, "8+ characters"],[/[A-Z]/.test(password), "Uppercase"],[/[a-z]/.test(password), "Lowercase"],[/\d/.test(password), "Number"],[/[^A-Za-z0-9]/.test(password), "Symbol"]].map(([ok, label]) => <span key={label} className={ok ? "met" : ""}>{ok ? "✓" : "○"} {label}</span>)}</div></div>}</label>
 
-              {isRegister && !emailVerified && (
+              {!isRegister && <label className="aura-remember-row"><input type="checkbox" checked={rememberMe} onChange={(e) => {setRememberMe(e.target.checked);localStorage.setItem("aura_remember_me",e.target.checked?"true":"false");}} /> <span>Remember me</span></label>}
+              {!isRegister && <button type="button" className="aura-forgot-link" onClick={() => {setRecoveryMode(true);setError("");setRecoveryRoll(roll === "host" ? "24AFAID" : roll);}}>Forgot password?</button>}
+
+            {isRegister && !emailVerified && (
                 <button
                   className="aura-verify-button"
                   type="button"
-                  disabled={isSubmitting || !roll.trim() || !email.trim()}
+                  disabled={isSubmitting || otpCooldown > 0 || !roll.trim() || !email.trim()}
                   onClick={async () => {
                     setError("");
                     const normalizedRoll = roll.trim().toUpperCase();
 
                     if (!isValidRollNumber(normalizedRoll)) {
-                      setError("Enter a valid student roll number from 24AFAID001 to 24AFAID114.");
+                      setError("Enter a roll number beginning with 24AFAID followed by at least three digits.");
                       return;
                     }
                     if (!name.trim()) {
@@ -1039,6 +1114,7 @@ function AuthScreen({
                           return;
                         }
                         setOtpSent(true);
+                        setOtpCooldown(30);
                         setOtp("");
                         setError("Verification code sent. Check your inbox and spam folder.");
                         return;
@@ -1073,6 +1149,12 @@ function AuthScreen({
           </form>
 
           <div className="aura-auth-bottom">{isRegister ? "Already have an account?" : "New to AURA Campus?"} <button type="button" onClick={() => { setIsRegister((v) => !v); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); }}>{isRegister ? "Sign in instead" : "Create an account"}</button></div>
+          {showIOSInstall && <div className="aura-install-help" role="dialog" aria-modal="true">
+            <button type="button" aria-label="Close install instructions" onClick={() => setShowIOSInstall(false)}>×</button>
+            <strong>Install AURA Campus</strong>
+            <p>On iPhone or iPad, open this website in Safari, tap <b>Share</b>, then choose <b>Add to Home Screen</b> and tap Add.</p>
+            <p>On Android, use your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+          </div>}
           <div className="aura-security-note"><ShieldCheck size={14} /> Protected student access <span>•</span> {settings.department || "AI & Data Science"}</div>
         </section>
       </section>
@@ -1090,6 +1172,8 @@ function StudentApp({
 
   session,
 
+  setSession,
+
   onLogout,
 
   attendance,
@@ -1105,6 +1189,7 @@ function StudentApp({
 }) {
 
   const [page, setPage] = useState("dashboard");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const [date, setDate] = useState(formatDate(new Date()));
 
@@ -1124,6 +1209,24 @@ function StudentApp({
     "A";
 
   const records = attendance[session.roll] || {};
+
+  useEffect(() => {
+    const dayKey = `aura_daily_reminder_${session.roll}_${formatDate(new Date())}`;
+    if (localStorage.getItem(dayKey)) return;
+    const markedToday = Object.keys(records).some((key) => key.startsWith(formatDate(new Date())));
+    if (markedToday) { localStorage.setItem(dayKey, "done"); return; }
+    const reminder = () => {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("AURA Campus", { body: "Remember to mark today's attendance!", icon: "/favicon.ico" });
+      } else {
+        setPage("dashboard");
+        window.alert("AURA Campus reminder: Remember to mark today’s attendance.");
+      }
+      localStorage.setItem(dayKey, "done");
+    };
+    const timer = setTimeout(reminder, 1500);
+    return () => clearTimeout(timer);
+  }, [session.roll]);
 
   const stats = useMemo(
 
@@ -1365,7 +1468,7 @@ function StudentApp({
 
           type="button"
 
-          onClick={onLogout}
+          onClick={() => setShowLogoutConfirm(true)}
 
           aria-label="Logout"
 
@@ -1441,12 +1544,15 @@ function StudentApp({
 
           </button>
 
-          <button type="button" onClick={onLogout}>
+          <button type="button" onClick={() => { setPage("reports"); setMenuOpen(false); }}><BookOpen size={17}/> Reports</button>
+          <button type="button" onClick={() => { setPage("announcements"); setMenuOpen(false); }}><Users size={17}/> Announcements</button>
+          <button type="button" onClick={() => { setPage("tickets"); setMenuOpen(false); }}><ShieldCheck size={17}/> My support requests</button>
+          <button type="button" onClick={() => { setPage("help"); setMenuOpen(false); }}>
+            <ShieldCheck size={17} /> Help & support
+          </button>
 
-            <LogOut size={17} />
-
-            Logout
-
+          <button type="button" onClick={() => setShowLogoutConfirm(true)}>
+            <LogOut size={17} /> Logout
           </button>
 
         </div>
@@ -1934,19 +2040,39 @@ function StudentApp({
 
         )}
 
-        {page === "profile" && (
-
-          <ProfilePage
-
-            session={session}
-
-            settings={settings}
-
-          />
-
-        )}
+        {page === "profile" && <ProfilePage session={session} settings={settings} setSession={setSession} />}
+        {page === "reports" && <AttendanceReports records={records} />}
+        {page === "announcements" && <AnnouncementsPage />}
+        {page === "tickets" && <SupportTicketsPage session={session} />}
+        {page === "help" && <HelpRequestPage session={session} />}
 
       </main>
+
+      {/* Floating Help & Support launcher: visible throughout the student app */}
+      <style>{`
+        @keyframes auraHelpFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+        @keyframes auraHelpPulse { 0%,100% { box-shadow: 0 0 16px rgba(52,211,153,.28), 0 0 28px rgba(168,85,247,.16); } 50% { box-shadow: 0 0 25px rgba(52,211,153,.48), 0 0 42px rgba(168,85,247,.30); } }
+        @keyframes auraHelpRing { 0% { transform: scale(.88); opacity:.65; } 100% { transform:scale(1.45); opacity:0; } }
+        .aura-floating-help { position:fixed; right:22px; bottom:24px; z-index:9998; width:66px; height:66px; border-radius:50%; border:1px solid rgba(167,243,208,.65); background:linear-gradient(135deg,rgba(16,185,129,.95),rgba(109,40,217,.96)); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer; animation:auraHelpFloat 3s ease-in-out infinite, auraHelpPulse 2.6s ease-in-out infinite; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+        .aura-floating-help:before { content:''; position:absolute; inset:-7px; border-radius:50%; border:1px solid rgba(110,231,183,.6); animation:auraHelpRing 2.4s ease-out infinite; pointer-events:none; }
+        .aura-floating-help span { font-size:11px; font-weight:700; letter-spacing:.3px; line-height:1; }
+        .aura-floating-help:hover { transform:scale(1.06); }
+        @media(max-width:600px) { .aura-floating-help { width:58px;height:58px;right:16px;bottom:82px; } }
+      `}</style>
+      <button className="aura-floating-help" type="button" title="Help & Support" aria-label="Open Help and Support" onClick={() => setPage("help")}>
+        <Headphones size={25} strokeWidth={2.2} />
+        <span>Help ?</span>
+      </button>
+
+      {showLogoutConfirm && (
+        <div className="aura-confirm-overlay" onClick={() => setShowLogoutConfirm(false)} style={{position:"fixed",inset:0,zIndex:100000,display:"flex",alignItems:"center",justifyContent:"center",padding:20,background:"rgba(3,8,7,.78)",backdropFilter:"blur(8px)"}}>
+          <div className="aura-confirm-card" role="dialog" aria-modal="true" aria-labelledby="aura-logout-title" onClick={e=>e.stopPropagation()} style={{width:"min(420px,100%)",padding:28,borderRadius:24,background:"#101a16",border:"1px solid rgba(130,200,160,.3)",boxShadow:"0 24px 80px rgba(0,0,0,.55)",color:"#e5eee8",textAlign:"center"}}>
+            <div className="aura-confirm-logo" style={{margin:"0 auto 16px",width:52,height:52,display:"grid",placeItems:"center",borderRadius:16,background:"linear-gradient(135deg,#83c99a,#5ab585)",color:"#092015",fontWeight:800,fontSize:24}}>A</div>
+            <h2 id="aura-logout-title">Log out of AURA?</h2><p style={{color:"#aab9b0",lineHeight:1.6}}>Your attendance dashboard will close and you'll need to sign in again.</p>
+            <div className="aura-confirm-actions" style={{display:"flex",gap:12,justifyContent:"center",marginTop:24}}><button type="button" onClick={()=>setShowLogoutConfirm(false)} style={{padding:"12px 18px",borderRadius:12,cursor:"pointer"}}>Stay logged in</button><button type="button" className="danger" onClick={onLogout} style={{padding:"12px 18px",borderRadius:12,cursor:"pointer",background:"#a83d48",color:"white",border:0}}>Log out</button></div>
+          </div>
+        </div>
+      )}
 
       <nav className="bottom-nav">
 
@@ -2232,86 +2358,83 @@ function AttendanceHistory({
 
 \\========================================================= */
 
-function ProfilePage({ session, settings }) {
-
+function ProfilePage({ session, settings, setSession }) {
+  const [name, setName] = useState(session.name || "");
+  const [email, setEmail] = useState(session.email || "");
+  const [saved, setSaved] = useState(false);
+  const saveProfile = async () => {
+    if (!supabase || !session.id) { setSaved(false); return; }
+    const updates = { full_name: name.trim(), email: email.trim().toLowerCase() };
+    const { error } = await supabase.from("student_profiles").update({ full_name: updates.full_name }).eq("user_id", session.id);
+    if (!error) {
+      setSession((current) => current ? { ...current, name: updates.full_name } : current);
+      setSaved(true);
+    } else {
+      setSaved(false);
+    }
+  };
   return (
-
     <section className="profile-page">
-
-      <div className="profile-avatar">
-
-        {getInitials(session.name)}
-
-      </div>
-
-      <p className="eyebrow">STUDENT PROFILE</p>
-
-      <h1>{session.name}</h1>
-
-      <p className="muted">
-
-        Your academic identity is determined by your
-
-        registered roll number.
-
-      </p>
-
+      <div className="profile-avatar">{getInitials(name || session.name)}</div>
+      <p className="eyebrow">STUDENT PROFILE</p><h1>{name || session.name}</h1>
       <div className="info-grid">
-
-        <div className="info-card">
-
-          <span>Roll number</span>
-
-          <strong>{session.roll}</strong>
-
-        </div>
-
-        <div className="info-card">
-
-          <span>Section</span>
-
-          <strong>{session.section}</strong>
-
-        </div>
-
-        <div className="info-card">
-
-          <span>Year</span>
-
-          <strong>{settings.year}</strong>
-
-        </div>
-
-        <div className="info-card">
-
-          <span>Department</span>
-
-          <strong>{settings.department}</strong>
-
-        </div>
-
-        <div className="info-card">
-
-          <span>University</span>
-
-          <strong>{settings.college}</strong>
-
-        </div>
-
-        <div className="info-card">
-
-          <span>Campus</span>
-
-          <strong>{settings.campus}</strong>
-
-        </div>
-
+        <div className="info-card"><span>Roll number</span><strong>{session.roll}</strong></div>
+        <div className="info-card"><span>Section</span><strong>{session.section || "—"}</strong></div>
+        <div className="info-card"><span>Year</span><strong>{settings.year}</strong></div>
+        <div className="info-card"><span>Department</span><strong>{settings.department}</strong></div>
+        <div className="info-card"><span>University</span><strong>{settings.college}</strong></div>
+        <div className="info-card"><span>Campus</span><strong>{settings.campus}</strong></div>
       </div>
-
+      <div className="info-grid" style={{marginTop:20}}>
+        <label className="aura-field"><span className="aura-label">Display name</span><input className="aura-input" value={name} onChange={(e)=>{setName(e.target.value);setSaved(false)}} /></label>
+        <label className="aura-field"><span className="aura-label">Email (display)</span><input className="aura-input" value={email} disabled /></label>
+      </div>
+      <button className="aura-primary" type="button" onClick={saveProfile}>Save profile name</button>
+      {saved && <p role="status">Profile updated.</p>}
+      <small>Roll number and section cannot be edited here.</small>
     </section>
-
   );
+}
 
+function HelpRequestPage({ session }) {
+  const [requestKind, setRequestKind] = useState("Update request");
+  const [type, setType] = useState("Attendance");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
+  const submit = (e) => {
+    e.preventDefault();
+    if (!subject.trim() || !message.trim()) return;
+    const key = "aura_support_requests";
+    const requests = JSON.parse(localStorage.getItem(key) || "[]");
+    requests.unshift({id:`REQ-${Date.now()}`,kind:requestKind,roll:session.roll,name:session.name,email:session.email||"",type,subject:subject.trim(),message:message.trim(),createdAt:new Date().toISOString(),status:"Open"});
+    localStorage.setItem(key, JSON.stringify(requests));
+    setSent(true); setSubject(""); setMessage("");
+  };
+  return (
+    <section className="profile-page">
+      <p className="eyebrow">CUSTOMER SERVICE</p><h1>Help &amp; support</h1>
+      <p>Send an update request or raise a complaint. Track submissions from My Support Requests.</p>
+      <form className="aura-form" onSubmit={submit}>
+        <label className="aura-field"><span className="aura-label">Request option</span>
+          <select className="aura-input" value={requestKind} onChange={e=>{setRequestKind(e.target.value);setSent(false);}}>
+            <option>Update request</option><option>Raise complaint</option>
+          </select>
+        </label>
+        <label className="aura-field"><span className="aura-label">Type</span>
+          <select className="aura-input" value={type} onChange={e=>setType(e.target.value)}>
+            {[
+              "Attendance","Login / OTP","Profile","Schedule / Timetable","Account / Registration","Technical issue","UI / Feature update","Other"
+            ].map(v=><option key={v}>{v}</option>)}
+          </select>
+        </label>
+        <label className="aura-field"><span className="aura-label">Subject</span><input className="aura-input" value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Enter a short subject" required /></label>
+        <label className="aura-field"><span className="aura-label">Message</span><textarea className="aura-input" rows={6} value={message} onChange={e=>setMessage(e.target.value)} placeholder={requestKind === "Raise complaint" ? "Describe your complaint and the details..." : "Describe the update you are requesting..."} required /></label>
+        <button className="aura-primary" type="submit">Submit {requestKind.toLowerCase()}</button>
+        {sent && <p role="status" style={{marginTop:12}}>Request submitted and saved.</p>}
+      </form>
+    </section>
+  );
 }
 
 /* =========================================================
@@ -2466,6 +2589,9 @@ function HostApp({
 
           </button>
 
+          <button type="button" className={page === "announcements" ? "active" : ""} onClick={() => setPage("announcements")}><Users size={17}/> Announcements</button>
+          <button type="button" className={page === "support" ? "active" : ""} onClick={() => setPage("support")}><ShieldCheck size={17}/> Support inbox</button>
+
           <button
 
             type="button"
@@ -2541,6 +2667,9 @@ function HostApp({
             />
 
           )}
+
+          {page === "announcements" && <HostAnnouncementsPage />}
+          {page === "support" && <HostSupportRequestsPage />}
 
           {page === "settings" && (
 
