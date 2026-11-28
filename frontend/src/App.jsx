@@ -686,34 +686,17 @@ function AuthScreen({
   }, []);
 
 const handleInstallAURA = async () => {
-  const isAndroid = /android/i.test(navigator.userAgent);
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-  // Android: Download APK directly
-  if (isAndroid) {
-    window.location.href =
-      "https://github.com/mahamad-Salman07/AURA-CAMPUS/releases/download/v1.0.1/app-debug.apk";
-    return;
-  }
-
-  // iPhone/iPad: Show installation instructions
-  if (isIOS && !window.navigator.standalone) {
+  // iPhone/iPad: Show installation instructions (iOS uses Add to Home Screen).
+  if (isIOS) {
     setShowIOSInstall(true);
     return;
   }
 
-  // Other devices: PWA installation
-  if (installPrompt) {
-    installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-
-    if (choice?.outcome === "accepted") {
-      setInstallPrompt(null);
-    }
-    return;
-  }
-
-  setShowIOSInstall(true);
+  // Android and desktop: Download the Android APK directly.
+  window.location.href =
+    "https://github.com/mahamad-Salman07/AURA-CAMPUS/releases/download/v1.0.1/app-debug.apk";
 };
   const [roll, setRoll] = useState("24AFAID");
 
