@@ -696,7 +696,7 @@ const handleInstallAURA = async () => {
 
   // Android and desktop: Download the Android APK directly.
  window.location.href =
-  "https://github.com/mahamad-Salman07/AURA-CAMPUS/releases/download/v1.0.1/AURA.apk";
+  "/AURA.apk";
 };
   const [roll, setRoll] = useState("24AFAID");
 
