@@ -688,16 +688,21 @@ function AuthScreen({
 const handleInstallAURA = async () => {
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-  // iPhone/iPad: Show installation instructions (iOS uses Add to Home Screen).
+  // iPhone/iPad: show installation instructions
   if (isIOS) {
     setShowIOSInstall(true);
     return;
   }
 
-  // Android and desktop: Download the Android APK directly.
- window.location.href =
-  "/AURA.apk";
+  // Android and desktop: download directly from AURA
+  const link = document.createElement("a");
+  link.href = "/AURA.apk";
+  link.download = "AURA.apk";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 };
+
   const [roll, setRoll] = useState("24AFAID");
 
   const [name, setName] = useState("");
