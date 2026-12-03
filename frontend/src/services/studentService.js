@@ -1,3 +1,4 @@
+
 import { supabase } from "../lib/supabase.js";
 
 /* =========================================================
@@ -9,9 +10,7 @@ const GOOGLE_SHEET_WEBHOOK = import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK || "";
 const STUDENTS_TABLE = "student_profiles";
 
 function requireSupabase() {
-  if (!supabase) {
-    throw new Error("Supabase is not configured. Check your environment variables.");
-  }
+  if (!supabase) throw new Error("Supabase is not configured. Check your environment variables.");
 }
 
 function normalizeEmail(email) {
@@ -39,18 +38,18 @@ function validateEmail(email) {
 }
 
 export function getSectionFromRoll(rollNumber) {
-  const roll = normalizeRollNumber(rollNumber);
-  const match = roll.match(/(\d+)$/);
+  const match = normalizeRollNumber(rollNumber).match(/(\d+)$/);
   if (!match) return "A";
   const number = Number(match[1]);
-  if (number >= 1 && number <= 58) return "A";
-  if (number >= 59 && number <= 114) return "B";
-  return "A";
+  return number >= 59 && number <= 114 ? "B" : "A";
 }
 
 export function validateStudentData(data = {}) {
   const errors = {};
-  if (!String(data.name || data.full_name || "").trim()) errors.name = "Enter your full name.";
+
+  if (!String(data.name || data.full_name || "").trim()) {
+    errors.name = "Enter your full name.";
+  }
 
   try {
     validateRollNumber(data.roll || data.roll_number);
@@ -84,11 +83,13 @@ export async function getCurrentSession() {
 export async function getStudentByRoll(rollNumber) {
   requireSupabase();
   const roll = validateRollNumber(rollNumber);
+
   const { data, error } = await supabase
     .from(STUDENTS_TABLE)
     .select("*")
     .eq("roll_number", roll)
     .maybeSingle();
+
   if (error) throw error;
   return data;
 }
@@ -96,29 +97,38 @@ export async function getStudentByRoll(rollNumber) {
 export async function getStudentByUserId(userId) {
   requireSupabase();
   if (!userId) return null;
+
   const { data, error } = await supabase
     .from(STUDENTS_TABLE)
     .select("*")
     .eq("user_id", userId)
     .maybeSingle();
+
   if (error) throw error;
   return data;
 }
 
 export async function getAllStudents() {
   requireSupabase();
+
   const { data, error } = await supabase
     .from(STUDENTS_TABLE)
     .select("*")
     .order("roll_number", { ascending: true });
+
   if (error) throw error;
   return Array.isArray(data) ? data : [];
 }
 
 async function requestGoogleSheets(payload) {
-  if (!GOOGLE_SHEET_WEBHOOK) return { skipped: true };
+  if (!GOOGLE_SHEET_WEBHOOK) {
+    throw new Error(
+      "Email OTP service is not configured. Add VITE_GOOGLE_SHEET_WEBHOOK to frontend/.env."
+    );
+  }
 
   let response;
+
   try {
     response = await fetch(GOOGLE_SHEET_WEBHOOK, {
       method: "POST",
@@ -126,18 +136,27 @@ async function requestGoogleSheets(payload) {
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new Error("Could not connect to Google Sheets. Check your internet connection and Apps Script deployment.");
+    throw new Error(
+      "Could not connect to the email service. Check your internet connection and Apps Script deployment."
+    );
   }
 
   let result;
+
   try {
     result = await response.json();
   } catch {
     result = null;
   }
 
-  if (!response.ok) throw new Error(`Google Sheets request failed with HTTP ${response.status}.`);
-  if (result?.success === false) throw new Error(result.message || "The Google Sheets service returned an error.");
+  if (!response.ok) {
+    throw new Error(`Email service request failed with HTTP ${response.status}.`);
+  }
+
+  if (result?.success === false) {
+    throw new Error(result.message || "The email service returned an error.");
+  }
+
   return result;
 }
 
@@ -148,36 +167,150 @@ function validateOtpIdentity(email, rollNumber) {
   };
 }
 
+/* =========================================================
+   REGISTRATION EMAIL OTP
+   ========================================================= */
+
 export async function sendStudentOtp(email, rollNumber) {
   const identity = validateOtpIdentity(email, rollNumber);
+
   const result = await requestGoogleSheets({
     action: "sendOtp",
-    email: identity.email,
-    rollNumber: identity.rollNumber,
+    ...identity,
   });
-  if (result?.skipped) {
-    throw new Error("OTP service is not configured. Add VITE_GOOGLE_SHEET_WEBHOOK to frontend/.env.");
+
+  if (!result?.success) {
+    throw new Error(result?.message || "Unable to send OTP. Please try again.");
   }
-  if (!result?.success) throw new Error(result?.message || "Unable to send OTP. Please try again.");
+
   return result;
 }
 
 export async function verifyStudentOtp(email, rollNumber, otp) {
   const identity = validateOtpIdentity(email, rollNumber);
   const code = String(otp || "").trim();
-  if (!/^\d{6}$/.test(code)) throw new Error("Enter the valid six-digit OTP.");
+
+  if (!/^\d{6}$/.test(code)) {
+    throw new Error("Enter the valid six-digit OTP.");
+  }
 
   const result = await requestGoogleSheets({
     action: "verifyOtp",
-    email: identity.email,
-    rollNumber: identity.rollNumber,
+    ...identity,
     otp: code,
   });
 
-  if (result?.skipped) throw new Error("The OTP service is not configured.");
-  if (!result?.verified) throw new Error(result?.message || "Incorrect or expired OTP. Please try again.");
+  if (!result?.verified) {
+    throw new Error(result?.message || "Incorrect or expired OTP. Please try again.");
+  }
+
   return result;
 }
+
+/* =========================================================
+   PASSWORD RECOVERY
+   Uses the EXISTING Google Apps Script webhook.
+   ========================================================= */
+
+export async function validateRecoveryIdentity(rollNumber, email) {
+  requireSupabase();
+
+  const roll = validateRollNumber(rollNumber);
+  const normalizedEmail = validateEmail(email);
+
+  const student = await getStudentByRoll(roll);
+
+  if (!student) {
+    throw new Error("This roll number is not registered with AURA.");
+  }
+
+  if (normalizeEmail(student.email) !== normalizedEmail) {
+    throw new Error(
+      "This email address does not match the registered email for this roll number."
+    );
+  }
+
+  if (!student.user_id) {
+    throw new Error(
+      "This student profile is not linked to a login account. Please contact the Host."
+    );
+  }
+
+  return {
+    rollNumber: roll,
+    email: normalizedEmail,
+  };
+}
+
+export async function sendPasswordRecoveryOtp(rollNumber, email) {
+  const identity = await validateRecoveryIdentity(rollNumber, email);
+
+  const result = await requestGoogleSheets({
+    action: "sendRecoveryOtp",
+    ...identity,
+  });
+
+  if (!result?.success) {
+    throw new Error(result?.message || "Unable to send recovery OTP.");
+  }
+
+  return result;
+}
+
+export async function verifyPasswordRecoveryOtp(rollNumber, email, otp) {
+  const identity = await validateRecoveryIdentity(rollNumber, email);
+  const code = String(otp || "").trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    throw new Error("Enter the six-digit verification code.");
+  }
+
+  const result = await requestGoogleSheets({
+    action: "verifyRecoveryOtp",
+    ...identity,
+    otp: code,
+  });
+
+  if (!result?.verified || !result?.recoveryToken) {
+    throw new Error(result?.message || "Incorrect or expired verification code.");
+  }
+
+  return result;
+}
+
+export async function updateRecoveredStudentPassword(
+  rollNumber,
+  email,
+  recoveryToken,
+  newPassword
+) {
+  const identity = await validateRecoveryIdentity(rollNumber, email);
+
+  if (!recoveryToken) {
+    throw new Error("Verify your email OTP before changing the password.");
+  }
+
+  if (String(newPassword || "").length < 6) {
+    throw new Error("Password must contain at least six characters.");
+  }
+
+  const result = await requestGoogleSheets({
+    action: "completePasswordRecovery",
+    ...identity,
+    recoveryToken,
+    newPassword: String(newPassword),
+  });
+
+  if (!result?.success) {
+    throw new Error(result?.message || "Could not update the password.");
+  }
+
+  return result;
+}
+
+/* =========================================================
+   STUDENT PROFILE MANAGEMENT
+   ========================================================= */
 
 export async function createStudentProfile({
   userId,
@@ -189,10 +322,14 @@ export async function createStudentProfile({
   section,
 }) {
   requireSupabase();
+
   const normalizedRoll = validateRollNumber(roll || roll_number);
   const normalizedEmail = validateEmail(email);
   const normalizedName = String(name || full_name || "").trim();
-  if (!normalizedName) throw new Error("Enter your full name.");
+
+  if (!normalizedName) {
+    throw new Error("Enter your full name.");
+  }
 
   const payload = {
     user_id: userId || null,
@@ -213,16 +350,22 @@ export async function createStudentProfile({
   try {
     await syncStudentToGoogleSheet({ action: "register", ...data });
   } catch (syncError) {
-    console.warn("[AURA] Student profile saved, but Google Sheets sync failed:", syncError.message);
+    console.warn(
+      "[AURA] Student profile saved, but Google Sheets sync failed:",
+      syncError.message
+    );
   }
+
   return data;
 }
 
 export async function updateStudentProfile(studentId, updates = {}) {
   requireSupabase();
+
   if (!studentId) throw new Error("Student ID is required.");
 
   const payload = { ...updates };
+
   delete payload.password;
   delete payload.otp;
   delete payload.access_token;
@@ -233,15 +376,26 @@ export async function updateStudentProfile(studentId, updates = {}) {
     payload.roll_number = validateRollNumber(payload.roll || payload.roll_number);
     delete payload.roll;
   }
-  if (payload.email) payload.email = validateEmail(payload.email);
+
+  if (payload.email) {
+    payload.email = validateEmail(payload.email);
+  }
+
   if (payload.name !== undefined) {
     payload.full_name = String(payload.name || "").trim();
     delete payload.name;
-    if (!payload.full_name) throw new Error("Student name cannot be empty.");
+
+    if (!payload.full_name) {
+      throw new Error("Student name cannot be empty.");
+    }
   }
+
   if (payload.full_name !== undefined) {
     payload.full_name = String(payload.full_name || "").trim();
-    if (!payload.full_name) throw new Error("Student name cannot be empty.");
+
+    if (!payload.full_name) {
+      throw new Error("Student name cannot be empty.");
+    }
   }
 
   const { data, error } = await supabase
@@ -250,18 +404,24 @@ export async function updateStudentProfile(studentId, updates = {}) {
     .eq("id", studentId)
     .select()
     .single();
+
   if (error) throw error;
 
   try {
     await syncStudentToGoogleSheet({ action: "update", ...data });
   } catch (syncError) {
-    console.warn("[AURA] Profile updated, but Google Sheets sync failed:", syncError.message);
+    console.warn(
+      "[AURA] Profile updated, but Google Sheets sync failed:",
+      syncError.message
+    );
   }
+
   return data;
 }
 
 export async function deleteStudentProfile(studentId) {
   requireSupabase();
+
   if (!studentId) throw new Error("Student ID is required.");
 
   const { data: student, error: lookupError } = await supabase
@@ -269,27 +429,43 @@ export async function deleteStudentProfile(studentId) {
     .select("*")
     .eq("id", studentId)
     .maybeSingle();
+
   if (lookupError) throw lookupError;
 
-  const { error } = await supabase.from(STUDENTS_TABLE).delete().eq("id", studentId);
+  const { error } = await supabase
+    .from(STUDENTS_TABLE)
+    .delete()
+    .eq("id", studentId);
+
   if (error) throw error;
 
   if (student) {
     try {
       await syncStudentToGoogleSheet({ action: "delete", ...student });
     } catch (syncError) {
-      console.warn("[AURA] Student deleted, but Google Sheets sync failed:", syncError.message);
+      console.warn(
+        "[AURA] Student deleted, but Google Sheets sync failed:",
+        syncError.message
+      );
     }
   }
+
   return true;
 }
 
-/**
- * Registers an authenticated student.
- * Important: if Supabase returns session=null, no client-side profile insert is attempted.
- * With email confirmation enabled, finish Supabase's confirmation flow before profile creation.
- */
-export async function registerWithEmail({ name, full_name, roll, roll_number, email, password, section }) {
+/* =========================================================
+   AUTHENTICATION
+   ========================================================= */
+
+export async function registerWithEmail({
+  name,
+  full_name,
+  roll,
+  roll_number,
+  email,
+  password,
+  section,
+}) {
   requireSupabase();
 
   const normalizedName = String(name || full_name || "").trim();
@@ -297,10 +473,16 @@ export async function registerWithEmail({ name, full_name, roll, roll_number, em
   const normalizedEmail = validateEmail(email);
 
   if (!normalizedName) throw new Error("Enter your full name.");
-  if (!password || String(password).length < 6) throw new Error("Password must contain at least six characters.");
+
+  if (!password || String(password).length < 6) {
+    throw new Error("Password must contain at least six characters.");
+  }
 
   const existing = await getStudentByRoll(normalizedRoll);
-  if (existing) throw new Error("This roll number is already registered.");
+
+  if (existing) {
+    throw new Error("This roll number is already registered.");
+  }
 
   const { data, error } = await supabase.auth.signUp({
     email: normalizedEmail,
@@ -315,8 +497,12 @@ export async function registerWithEmail({ name, full_name, roll, roll_number, em
       },
     },
   });
+
   if (error) throw error;
-  if (!data?.user) throw new Error("Supabase did not return a user account.");
+
+  if (!data?.user) {
+    throw new Error("Supabase did not return a user account.");
+  }
 
   if (!data.session) {
     return {
@@ -324,7 +510,8 @@ export async function registerWithEmail({ name, full_name, roll, roll_number, em
       session: null,
       profile: null,
       needsEmailConfirmation: true,
-      message: "Account created. Complete Supabase email confirmation before signing in. For a custom-OTP prototype, configure Supabase confirmation settings intentionally.",
+      message:
+        "Account created. Complete Supabase email confirmation before signing in.",
     };
   }
 
@@ -346,42 +533,60 @@ export async function registerWithEmail({ name, full_name, roll, roll_number, em
 
 export async function loginWithEmail(email, password) {
   requireSupabase();
+
   const normalizedEmail = validateEmail(email);
+
   if (!password) throw new Error("Enter your password.");
 
   const { data, error } = await supabase.auth.signInWithPassword({
     email: normalizedEmail,
     password,
   });
+
   if (error) throw error;
 
   const user = data?.user || null;
   const profile = user?.id ? await getStudentByUserId(user.id) : null;
-  return { user, session: data?.session || null, profile };
+
+  return {
+    user,
+    session: data?.session || null,
+    profile,
+  };
 }
 
 export async function loginWithGoogle() {
   requireSupabase();
-  const redirectTo = `${window.location.origin}/`;
+
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo,
-      queryParams: { access_type: "offline", prompt: "select_account" },
+      redirectTo: `${window.location.origin}/`,
+      queryParams: {
+        access_type: "offline",
+        prompt: "select_account",
+      },
     },
   });
+
   if (error) throw error;
   return data;
 }
 
 export async function logoutFromSupabase() {
   if (!supabase) return;
+
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
 
+/* =========================================================
+   GOOGLE SHEETS SYNC
+   ========================================================= */
+
 export async function syncStudentToGoogleSheet(student = {}) {
   if (!GOOGLE_SHEET_WEBHOOK) return { skipped: true };
+
   const safeStudent = {
     action: student.action || "sync",
     id: student.id || "",
@@ -392,6 +597,7 @@ export async function syncStudentToGoogleSheet(student = {}) {
     section: student.section || "",
     role: "student",
   };
+
   return requestGoogleSheets(safeStudent);
 }
 

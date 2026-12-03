@@ -1,210 +1,70 @@
-﻿/*
+﻿
+/*
  * ============================================================
- * AURA CAMPUS — SCHEDULE UTILITY
- * ============================================================
- *
- * This utility connects the Student UI with:
- *
- *   src/data/timetable.js
- *
- * It provides:
- *
- *   - Roll number validation
- *   - Section detection
- *   - Holiday detection
- *   - Sunday detection
- *   - Second Saturday detection
- *   - Timetable date-range validation
- *   - Section-based timetable lookup
- *
- * Section rules:
- *
- *   001 - 058  -> Section A
- *   059 - 114  -> Section B
- *
- * Timetable period:
- *
- *   2026-06-29 -> 2026-11-03
- *
- * Existing API is preserved:
- *
- *   isValidRoll()
- *   getSection()
- *   isSecondSaturday()
- *   getHolidayName()
- *   getScheduleForRoll()
- *
+ * AURA CAMPUS — SCHEDULE & STUDENT VALIDATION UTILITIES
+ * Academic timetable: III B.Tech II Sem AI & DS
+ * Validity: 02 December 2026 — 17 May 2027
  * ============================================================
  */
 
 import {
-  format,
-  getDate,
-  isSaturday,
-  isSunday,
-} from "date-fns";
-
-import {
-  SECTION_A,
-  SECTION_B,
-  HOLIDAYS,
   START_DATE,
   END_DATE,
-} from "../data/timetable";
+  SECTION_A,
+  SECTION_B,
+  TIMETABLE_DAYS,
+  HOLIDAYS,
+} from "./timetable.js";
 
 /*
- * ============================================================
- * ROLL NUMBER
- * ============================================================
+ * ------------------------------------------------------------
+ * CONFIGURATION
+ * ------------------------------------------------------------
  */
 
-/**
- * Validate an AURA student roll number.
- *
- * Valid format:
- *
- *   24AFAID001
- *   24AFAID002
- *   ...
- *   24AFAID114
- *
- * The numeric portion must be between 001 and 114.
+export const ROLL_PREFIX = "24AFAID";
+
+export const MIN_ROLL_NUMBER = 1;
+export const MAX_ROLL_NUMBER = 114;
+
+export const SECTION_A_START = 1;
+export const SECTION_A_END = 58;
+
+export const SECTION_B_START = 59;
+export const SECTION_B_END = 114;
+
+/*
+ * ------------------------------------------------------------
+ * DATE UTILITIES
+ * ------------------------------------------------------------
  */
-export function isValidRoll(roll) {
-  if (typeof roll !== "string") {
-    return false;
-  }
 
-  const normalizedRoll = roll.trim().toUpperCase();
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-  if (!/^24AFAID\d{3}$/.test(normalizedRoll)) {
-    return false;
-  }
+export function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
-  const number = Number(
-    normalizedRoll.slice(-3)
-  );
-
-  return (
-    Number.isInteger(number) &&
-    number >= 1 &&
-    number <= 114
-  );
+  return `${year}-${month}-${day}`;
 }
 
-/**
- * Get the numeric portion of a valid roll number.
- *
- * Example:
- *
- *   24AFAID001 -> 1
- *   24AFAID058 -> 58
- *   24AFAID114 -> 114
- *
- * Returns null for an invalid roll.
- */
-export function getRollNumber(roll) {
-  if (!isValidRoll(roll)) {
+export function parseLocalDate(value) {
+  if (value instanceof Date) {
+    return new Date(
+      value.getFullYear(),
+      value.getMonth(),
+      value.getDate()
+    );
+  }
+
+  if (typeof value !== "string" || !DATE_PATTERN.test(value)) {
     return null;
   }
 
-  const normalizedRoll = roll.trim().toUpperCase();
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
 
-  return Number(
-    normalizedRoll.slice(-3)
-  );
-}
-
-/*
- * ============================================================
- * SECTION
- * ============================================================
- */
-
-/**
- * Determine the student's section.
- *
- *   001 - 058 -> A
- *   059 - 114 -> B
- *
- * Invalid roll:
- *
- *   null
- */
-export function getSection(roll) {
-  const number = getRollNumber(roll);
-
-  if (number === null) {
-    return null;
-  }
-
-  if (number >= 1 && number <= 58) {
-    return "A";
-  }
-
-  if (number >= 59 && number <= 114) {
-    return "B";
-  }
-
-  return null;
-}
-
-/**
- * Return the timetable object for a section.
- *
- * This keeps the selection logic in one place.
- */
-export function getSectionTimetable(section) {
-  if (section === "A") {
-    return SECTION_A;
-  }
-
-  if (section === "B") {
-    return SECTION_B;
-  }
-
-  return null;
-}
-
-/*
- * ============================================================
- * DATE HELPERS
- * ============================================================
- */
-
-/**
- * Safely convert a YYYY-MM-DD date string into a Date.
- *
- * Using local midnight avoids unnecessary UTC conversion
- * issues when the application is running in India.
- */
-function parseDate(dateString) {
-  if (
-    typeof dateString !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(dateString)
-  ) {
-    return null;
-  }
-
-  const [year, month, day] = dateString
-    .split("-")
-    .map(Number);
-
-  const date = new Date(
-    year,
-    month - 1,
-    day
-  );
-
-  /*
-   * Protect against JavaScript normalizing invalid dates.
-   *
-   * Example:
-   *
-   *   2026-02-31
-   *
-   * should not silently become a March date.
-   */
   if (
     date.getFullYear() !== year ||
     date.getMonth() !== month - 1 ||
@@ -216,408 +76,329 @@ function parseDate(dateString) {
   return date;
 }
 
-/**
- * Check whether a date string is valid.
- */
-export function isValidDate(dateString) {
-  return parseDate(dateString) !== null;
-}
-
-/**
- * Check whether the date falls inside the timetable period.
- */
-export function isWithinTimetablePeriod(dateString) {
-  if (!isValidDate(dateString)) {
-    return false;
-  }
-
-  return (
-    dateString >= START_DATE &&
-    dateString <= END_DATE
-  );
+export function isValidDate(value) {
+  return parseLocalDate(value) !== null;
 }
 
 /*
- * ============================================================
- * SECOND SATURDAY
- * ============================================================
+ * ------------------------------------------------------------
+ * TIMETABLE DATE CONSTRAINTS
+ * ------------------------------------------------------------
  */
 
-/**
- * AURA treats the second Saturday as a holiday.
- *
- * Second Saturday is:
- *
- *   Saturday
- *   day 8 through day 14
- */
-export function isSecondSaturday(date) {
-  if (!(date instanceof Date)) {
-    return false;
-  }
+export function isWithinTimetableDates(value) {
+  const date = parseLocalDate(value);
+  const start = parseLocalDate(START_DATE);
+  const end = parseLocalDate(END_DATE);
 
-  if (Number.isNaN(date.getTime())) {
-    return false;
-  }
+  if (!date || !start || !end) return false;
 
-  return (
-    isSaturday(date) &&
-    getDate(date) >= 8 &&
-    getDate(date) <= 14
-  );
+  return date >= start && date <= end;
+}
+
+export function isBeforeTimetable(value) {
+  const date = parseLocalDate(value);
+  const start = parseLocalDate(START_DATE);
+
+  if (!date || !start) return false;
+
+  return date < start;
+}
+
+export function isAfterTimetable(value) {
+  const date = parseLocalDate(value);
+  const end = parseLocalDate(END_DATE);
+
+  if (!date || !end) return false;
+
+  return date > end;
 }
 
 /*
- * ============================================================
- * HOLIDAYS
- * ============================================================
+ * ------------------------------------------------------------
+ * ROLL NUMBER VALIDATION
+ * ------------------------------------------------------------
  */
 
-/**
- * Get the holiday name for a Date.
- *
- * Priority:
- *
- *   1. Sunday
- *   2. Second Saturday
- *   3. Configured holiday
- *   4. null
- */
-export function getHolidayName(date) {
-  if (!(date instanceof Date)) {
+export function getRollNumber(roll) {
+  if (typeof roll !== "string") return null;
+
+  const normalized = roll.trim().toUpperCase();
+
+  const match = normalized.match(/^24AFAID(\d{3})$/);
+
+  if (!match) return null;
+
+  const number = Number(match[1]);
+
+  if (number < MIN_ROLL_NUMBER || number > MAX_ROLL_NUMBER) {
     return null;
   }
 
-  if (Number.isNaN(date.getTime())) {
-    return null;
+  return number;
+}
+
+export function isValidRoll(roll) {
+  return getRollNumber(roll) !== null;
+}
+
+/*
+ * ------------------------------------------------------------
+ * SECTION DETECTION
+ * ------------------------------------------------------------
+ */
+
+export function getSection(roll) {
+  const number = getRollNumber(roll);
+
+  if (number === null) return null;
+
+  if (number >= SECTION_A_START && number <= SECTION_A_END) {
+    return "A";
   }
 
-  /*
-   * Sunday.
-   */
-  if (isSunday(date)) {
-    return "Sunday";
-  }
-
-  /*
-   * Second Saturday.
-   */
-  if (isSecondSaturday(date)) {
-    return "Second Saturday";
-  }
-
-  const dateKey = format(
-    date,
-    "yyyy-MM-dd"
-  );
-
-  /*
-   * HOLIDAYS is expected to be an object:
-   *
-   * {
-   *   "2026-08-15": "Independence Day"
-   * }
-   */
-  if (
-    HOLIDAYS &&
-    typeof HOLIDAYS === "object" &&
-    !Array.isArray(HOLIDAYS)
-  ) {
-    return HOLIDAYS[dateKey] || null;
+  if (number >= SECTION_B_START && number <= SECTION_B_END) {
+    return "B";
   }
 
   return null;
 }
 
-/*
- * ============================================================
- * HOLIDAY CHECK
- * ============================================================
- */
+export function getSectionTimetable(roll) {
+  const section = getSection(roll);
 
-/**
- * Check whether a date is a holiday.
- */
-export function isHoliday(date) {
-  return Boolean(
-    getHolidayName(date)
-  );
+  if (!section) return null;
+
+  return section === "A" ? SECTION_A : SECTION_B;
 }
 
 /*
- * ============================================================
- * DAY / TIMETABLE
- * ============================================================
+ * ------------------------------------------------------------
+ * DAY UTILITIES
+ * ------------------------------------------------------------
  */
 
-/**
- * Get the timetable day key used by timetable.js.
- *
- * date-fns format:
- *
- *   Monday    -> Mon
- *   Tuesday   -> Tue
- *   Wednesday -> Wed
- *   Thursday  -> Thu
- *   Friday    -> Fri
- *   Saturday  -> Sat
- *   Sunday    -> Sun
- */
-export function getTimetableDay(date) {
-  if (!(date instanceof Date)) {
-    return null;
-  }
+const DAY_KEYS = {
+  0: "Sun",
+  1: "Mon",
+  2: "Tue",
+  3: "Wed",
+  4: "Thu",
+  5: "Fri",
+  6: "Sat",
+};
 
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
+const FULL_DAY_NAMES = {
+  Sun: "Sunday",
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+};
 
-  return format(date, "EEE");
+export function getDayKey(value) {
+  const date = parseLocalDate(value);
+
+  if (!date) return null;
+
+  return DAY_KEYS[date.getDay()];
 }
 
-/**
- * Return the timetable for a particular section/day.
- */
-export function getScheduleForSection(
-  section,
-  date
-) {
-  const timetable =
-    getSectionTimetable(section);
+export function getDayName(value) {
+  const key = getDayKey(value);
 
-  if (!timetable) {
-    return [];
-  }
+  return key ? FULL_DAY_NAMES[key] : null;
+}
 
-  if (!(date instanceof Date)) {
-    return [];
-  }
-
-  if (Number.isNaN(date.getTime())) {
-    return [];
-  }
-
-  const day = getTimetableDay(date);
-
-  if (!day) {
-    return [];
-  }
-
-  /*
-   * Sunday does not contain normal classes.
-   */
-  if (day === "Sun") {
-    return [];
-  }
-
-  const periods = timetable[day];
-
-  return Array.isArray(periods)
-    ? periods
-    : [];
+export function isSunday(value) {
+  return getDayKey(value) === "Sun";
 }
 
 /*
- * ============================================================
- * MAIN STUDENT SCHEDULE FUNCTION
- * ============================================================
+ * ------------------------------------------------------------
+ * HOLIDAY UTILITIES
+ * ------------------------------------------------------------
  */
 
-/**
- * Get the schedule for a student on a particular date.
- *
- * Return values:
- *
- *   Invalid roll/date:
- *     null
- *
- *   Outside timetable period:
- *     null
- *
- *   Holiday:
- *     {
- *       holiday: true,
- *       name: "Holiday Name"
- *     }
- *
- *   Normal day:
- *     [
- *       ["10:05", "10:55", "Subject", "class"],
- *       ...
- *     ]
+export function getHoliday(value) {
+  const date = parseLocalDate(value);
+
+  if (!date) return null;
+
+  const dateKey = formatDate(date);
+
+  if (isSunday(dateKey)) {
+    return {
+      date: dateKey,
+      name: "Sunday Holiday",
+      type: "weekly",
+    };
+  }
+
+  const holiday = HOLIDAYS?.[dateKey];
+
+  if (!holiday) return null;
+
+  return typeof holiday === "string"
+    ? {
+        date: dateKey,
+        name: holiday,
+        type: "official",
+      }
+    : {
+        date: dateKey,
+        name: holiday.name || "University Holiday",
+        type: holiday.type || "official",
+      };
+}
+
+export function isHoliday(value) {
+  return getHoliday(value) !== null;
+}
+
+/*
+ * ------------------------------------------------------------
+ * DAILY SCHEDULE
+ * ------------------------------------------------------------
  */
-export function getScheduleForRoll(
-  roll,
-  dateString
-) {
-  /*
-   * Validate student.
-   */
+
+export function getDailySchedule(roll, value) {
   if (!isValidRoll(roll)) {
-    return null;
+    return {
+      valid: false,
+      reason: "INVALID_ROLL",
+      message: "Invalid student roll number.",
+      classes: [],
+    };
   }
 
-  /*
-   * Validate date.
-   */
-  if (!isValidDate(dateString)) {
-    return null;
+  if (!isValidDate(value)) {
+    return {
+      valid: false,
+      reason: "INVALID_DATE",
+      message: "Invalid date.",
+      classes: [],
+    };
   }
 
-  /*
-   * Validate timetable period.
-   */
-  if (
-    !isWithinTimetablePeriod(
-      dateString
-    )
-  ) {
-    return null;
+  if (isBeforeTimetable(value)) {
+    return {
+      valid: false,
+      reason: "BEFORE_TIMETABLE",
+      message: "Timetable is not available yet.",
+      classes: [],
+    };
   }
 
-  const date = parseDate(dateString);
-
-  if (!date) {
-    return null;
+  if (isAfterTimetable(value)) {
+    return {
+      valid: false,
+      reason: "AFTER_TIMETABLE",
+      message: "No data available.",
+      classes: [],
+    };
   }
 
-  /*
-   * Check holidays before timetable lookup.
-   */
-  const holiday = getHolidayName(date);
+  const holiday = getHoliday(value);
 
   if (holiday) {
     return {
-      holiday: true,
-      name: holiday,
+      valid: true,
+      reason: "HOLIDAY",
+      message: holiday.name,
+      holiday,
+      classes: [],
     };
   }
 
-  /*
-   * Resolve section.
-   */
   const section = getSection(roll);
+  const day = getDayKey(value);
 
-  if (!section) {
-    return null;
-  }
+  const timetable = section === "A" ? SECTION_A : SECTION_B;
 
-  /*
-   * Get timetable.
-   */
-  const timetable =
-    getSectionTimetable(section);
+  const classes = timetable?.[day] || [];
 
-  if (!timetable) {
-    return null;
-  }
-
-  /*
-   * Get day key.
-   */
-  const day = getTimetableDay(date);
-
-  if (!day) {
-    return [];
-  }
-
-  /*
-   * Sunday is already handled as a holiday,
-   * but this guard keeps the function safe if
-   * holiday configuration changes later.
-   */
-  if (day === "Sun") {
-    return {
-      holiday: true,
-      name: "Sunday",
-    };
-  }
-
-  /*
-   * Return the day's periods.
-   *
-   * If the day has no periods, return an empty
-   * array instead of undefined.
-   */
-  return Array.isArray(timetable[day])
-    ? timetable[day]
-    : [];
-}
-
-/*
- * ============================================================
- * CONVENIENCE HELPERS
- * ============================================================
- */
-
-/**
- * Check whether the student has a timetable available
- * for the supplied date.
- */
-export function hasScheduleForRoll(
-  roll,
-  dateString
-) {
-  const result =
-    getScheduleForRoll(
-      roll,
-      dateString
-    );
-
-  if (result === null) {
-    return false;
-  }
-
-  if (
-    result &&
-    typeof result === "object" &&
-    !Array.isArray(result) &&
-    result.holiday
-  ) {
-    return false;
-  }
-
-  return Array.isArray(result);
-}
-
-/**
- * Get the schedule or an empty array.
- *
- * Useful for UI rendering where the component expects
- * an array and should not crash.
- */
-export function getSafeScheduleForRoll(
-  roll,
-  dateString
-) {
-  const result =
-    getScheduleForRoll(
-      roll,
-      dateString
-    );
-
-  return Array.isArray(result)
-    ? result
-    : [];
-}
-
-/**
- * Return the configured timetable range.
- */
-export function getTimetablePeriod() {
   return {
-    startDate: START_DATE,
-    endDate: END_DATE,
+    valid: true,
+    reason: classes.length ? "SCHEDULE_AVAILABLE" : "NO_CLASSES",
+    message: classes.length
+      ? "Schedule available."
+      : "No classes scheduled.",
+    section,
+    day,
+    date: formatDate(parseLocalDate(value)),
+    classes,
   };
 }
 
 /*
- * ============================================================
- * EXPORTS
- * ============================================================
+ * ------------------------------------------------------------
+ * AVAILABLE TIMETABLE DAYS
+ * ------------------------------------------------------------
  */
 
-export {
-  START_DATE,
-  END_DATE,
+export function getTimetableDays() {
+  return [...TIMETABLE_DAYS];
+}
+
+/*
+ * ------------------------------------------------------------
+ * REGISTRATION VALIDATION
+ * ------------------------------------------------------------
+ */
+
+export function validateStudentRoll(roll) {
+  const number = getRollNumber(roll);
+
+  if (number === null) {
+    return {
+      valid: false,
+      message:
+        "Enter a valid roll number between 24AFAID001 and 24AFAID114.",
+    };
+  }
+
+  return {
+    valid: true,
+    roll: `${ROLL_PREFIX}${String(number).padStart(3, "0")}`,
+    section: number <= SECTION_A_END ? "A" : "B",
+    message: "Valid student roll number.",
+  };
+}
+
+/*
+ * ------------------------------------------------------------
+ * DEFAULT EXPORT
+ * ------------------------------------------------------------
+ */
+
+const scheduleUtils = {
+  isValidRoll,
+  getRollNumber,
+  getSection,
+  getSectionTimetable,
+
+  formatDate,
+  parseLocalDate,
+  isValidDate,
+
+  isWithinTimetableDates,
+  isBeforeTimetable,
+  isAfterTimetable,
+
+  getDayKey,
+  getDayName,
+  isSunday,
+
+  getHoliday,
+  isHoliday,
+
+  getDailySchedule,
+  getTimetableDays,
+
+  validateStudentRoll,
 };
+
+export default scheduleUtils;
