@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 import "./aura-theme.css";
+import "./aura-dashboard-schedule-overrides.css";
 
 /*
  * ============================================================
@@ -24,19 +25,29 @@ import "./aura-theme.css";
  */
 
 
-// Copy/selection deterrence for the app UI. Inputs and textareas remain usable.
+// App-wide copy and selection restrictions. Inputs remain editable, but copying
+// application content is disabled. This is a deterrent, not DRM.
 if (typeof document !== "undefined") {
+  const isEditable = (target) => Boolean(target?.closest?.("input, textarea, [contenteditable='true']"));
+
   document.addEventListener("contextmenu", (event) => {
-    if (!event.target.closest("input, textarea, [contenteditable='true']")) event.preventDefault();
+    if (!isEditable(event.target)) event.preventDefault();
+  }, true);
+  ["copy", "cut", "dragstart"].forEach((eventName) => {
+    document.addEventListener(eventName, (event) => event.preventDefault(), true);
   });
-  document.addEventListener("copy", (event) => {
-    if (!event.target.closest("input, textarea, [contenteditable='true']")) event.preventDefault();
-  });
+  document.addEventListener("selectstart", (event) => {
+    if (!isEditable(event.target)) event.preventDefault();
+  }, true);
   document.addEventListener("keydown", (event) => {
-    const key = event.key.toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && ["c", "x", "u", "s"].includes(key) &&
-        !event.target.closest("input, textarea, [contenteditable='true']")) event.preventDefault();
-  });
+    const key = String(event.key || "").toLowerCase();
+    const modifier = event.ctrlKey || event.metaKey;
+    if (modifier && ["c", "x", "a", "u", "s", "p"].includes(key)) {
+      // Keep select-all available inside fields so normal editing is not broken.
+      if (!(key === "a" && isEditable(event.target))) event.preventDefault();
+    }
+    if (event.key === "PrintScreen") event.preventDefault();
+  }, true);
 }
 
 const rootElement =

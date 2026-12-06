@@ -7592,3 +7592,86 @@ input:focus, select:focus, textarea:focus {
 .aura-recovery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,9,.78);backdrop-filter:blur(16px)}
 .aura-recovery-card{position:relative;width:min(460px,100%);max-height:90vh;overflow:auto;padding:28px;border:1px solid rgba(92,232,176,.35);border-radius:24px;background:linear-gradient(145deg,rgba(10,42,34,.97),rgba(17,23,40,.97));box-shadow:0 25px 80px rgba(0,0,0,.5),0 0 32px rgba(46,230,162,.08)}
 .aura-recovery-card h2{margin:12px 0 6px;color:#f4fff9}.aura-recovery-card>p{color:#aabdb6;margin:0 0 20px}.aura-recovery-close{position:absolute;right:16px;top:14px;border:0;background:transparent;color:#d3e5de;font-size:28px;cursor:pointer}.aura-recovery-email{color:#b6d8cc;padding:8px 0 14px;overflow-wrap:anywhere}.aura-recovery-card .aura-submit-button{width:100%;margin-top:8px}
+
+
+/* AURA global skeuomorphic refresh: host, schedule editor and calendar */
+:root{--aura-surface:#eeeee4;--aura-surface-deep:#e1e3d7;--aura-ink:#304436;--aura-muted:#718071;--aura-green:#557c5b;--aura-line:#cbd0c2}
+.host-page,.host-content{color:var(--aura-ink)}
+.host-card,.host-stat-card,.host-panel,.host-section,.host-table-wrap{background:linear-gradient(145deg,#faf9f1,#e7e8dc)!important;border:1px solid var(--aura-line)!important;border-radius:18px!important;box-shadow:7px 7px 16px rgba(70,78,64,.14),-4px -4px 12px rgba(255,255,255,.9),inset 1px 1px 0 #fff!important;color:var(--aura-ink)}
+.host-page input,.host-page select,.host-page textarea,.host-content input,.host-content select,.host-content textarea{background:linear-gradient(145deg,#f8f8ef,#e8e9dd)!important;border:1px solid #c8cdbf!important;border-radius:11px!important;color:#334737!important;box-shadow:inset 3px 3px 6px rgba(73,81,65,.12),inset -2px -2px 5px #fff!important;min-height:42px}
+.host-page input:focus,.host-page select:focus,.host-page textarea:focus,.host-content input:focus,.host-content select:focus,.host-content textarea:focus{outline:3px solid rgba(92,132,94,.18);border-color:#77977a!important}
+.host-page button,.host-content button{transition:transform .16s ease,box-shadow .16s ease}
+.host-page button:active,.host-content button:active{transform:translateY(1px)}
+.host-primary-btn,.host-logout-btn{background:linear-gradient(145deg,#719675,#456d4d)!important;border:1px solid #416749!important;color:#fff!important;border-radius:12px!important;box-shadow:4px 4px 9px rgba(52,82,56,.2),inset 1px 1px rgba(255,255,255,.28)!important}
+.host-logout-overlay{background:rgba(40,51,40,.48)!important;backdrop-filter:blur(7px)}
+.host-logout-card{background:linear-gradient(145deg,#fbfaf2,#e7e8dc)!important;border:1px solid #cbd0c2!important;border-radius:22px!important;color:#304436!important;box-shadow:12px 12px 28px rgba(37,48,38,.25),-5px -5px 14px rgba(255,255,255,.85)!important}
+.host-logout-card h2{color:#304436!important}.host-logout-card p{color:#6c796c!important}
+.host-logout-card button{border-radius:11px!important;min-height:42px}
+.host-page input[type=date],.host-content input[type=date],.aura-skeuo-date{appearance:auto;color-scheme:light;accent-color:#557c5b;padding:10px 12px;cursor:pointer}
+.host-page input[type=date]::-webkit-calendar-picker-indicator,.host-content input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.82;filter:sepia(.25) saturate(.7)}
+.host-page label,.host-content label{color:#435847}
+.host-page table,.host-content table{border-color:#d1d4c8}
+.host-page th,.host-content th{background:#e2e8dc;color:#405b45}
+.host-page td,.host-content td{color:#4a5d4c}
+@media(max-width:700px){.host-card,.host-panel,.host-section{border-radius:15px!important}.host-page input,.host-page select,.host-content input,.host-content select{font-size:16px}}
+
+/* AURA global typography and readable high-contrast defaults */
+:root {
+  --aura-font: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--aura-font) !important;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+html, body, #root, button, input, select, textarea {
+  font-family: var(--aura-font) !important;
+}
+button, input, select, textarea { font-weight: 550; }
+
+/* AURA: disable text-selection and browser highlight effects throughout the app. */
+#root, #root * {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+#root input, #root textarea, #root [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+#root ::selection { background: transparent !important; color: inherit !important; }
+#root ::-moz-selection { background: transparent !important; color: inherit !important; }
+
+/* Consistent, accessible skeuomorphic logout confirmation for student and host. */
+.aura-confirm-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 30000 !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 20px !important;
+  background: rgba(24, 37, 29, .58) !important;
+  -webkit-backdrop-filter: blur(7px) !important;
+  backdrop-filter: blur(7px) !important;
+}
+.aura-confirm-dialog {
+  width: min(440px, 100%) !important;
+  max-height: min(90vh, 620px) !important;
+  overflow: auto !important;
+  padding: 30px !important;
+  border: 1px solid #cbd0c2 !important;
+  border-radius: 23px !important;
+  background: linear-gradient(145deg, #fbfaf2, #e7e8dc) !important;
+  color: #263b2d !important;
+  text-align: center !important;
+  box-shadow: 12px 12px 28px rgba(23, 35, 26, .26), -5px -5px 14px rgba(255,255,255,.9), inset 1px 1px 0 #fff !important;
+  animation: aura-dialog-enter .18s ease-out both;
+}
+.aura-confirm-dialog h2 { margin: 13px 0 8px !important; color: #263b2d !important; font-size: 23px !important; }
+.aura-confirm-dialog p { margin: 0 !important; color: #59695c !important; line-height: 1.55 !important; }
+.aura-confirm-icon { width: 54px !important; height: 54px !important; margin: 0 auto 12px !important; display: grid !important; place-items: center !important; border-radius: 17px !important; color: #426c4a !important; background: linear-gradient(145deg,#f8f8ef,#e2e5d9) !important; box-shadow: 5px 5px 10px rgba(65,78,61,.16),-4px -4px 9px #fff !important; }
+.aura-confirm-actions { display: flex !important; justify-content: center !important; flex-wrap: wrap !important; gap: 11px !important; margin-top: 24px !important; }
+.aura-confirm-actions button { min-height: 44px !important; padding: 10px 18px !important; border-radius: 12px !important; font-weight: 750 !important; cursor: pointer !important; }
+.aura-confirm-actions .secondary-btn { color: #38513d !important; background: linear-gradient(145deg,#faf9f1,#e4e6da) !important; border: 1px solid #c7cebf !important; box-shadow: 4px 4px 8px rgba(59,72,55,.13),-3px -3px 7px #fff !important; }
+.aura-confirm-actions .danger-btn { color: #fff !important; background: linear-gradient(145deg,#b95750,#963b37) !important; border: 1px solid #913d38 !important; box-shadow: 4px 4px 8px rgba(112,48,43,.2),inset 1px 1px rgba(255,255,255,.25) !important; }
+.aura-confirm-actions button:focus-visible { outline: 3px solid rgba(75,119,81,.35) !important; outline-offset: 3px !important; }
+@keyframes aura-dialog-enter { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media(max-width:480px) { .aura-confirm-dialog { padding: 24px 19px !important; } .aura-confirm-actions { flex-direction: column-reverse !important; } .aura-confirm-actions button { width: 100% !important; } }

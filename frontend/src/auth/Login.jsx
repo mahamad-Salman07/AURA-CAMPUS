@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../lib/supabase.js";
 import "./AuthPremium.css";
+import "../skeuomorphic.css";
 
 const isValidRollNumber = (value) => /^24AFAID\d{3,}$/i.test(String(value || "").trim());
 

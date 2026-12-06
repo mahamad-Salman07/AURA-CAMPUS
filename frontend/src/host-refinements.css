@@ -1,0 +1,30 @@
+/* AURA host refinement: readable typography, skeuomorphic surfaces, and mobile-first controls */
+.host-shell, .host-shell button, .host-shell input, .host-shell select { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+.host-shell { color: #24352c; }
+.host-shell .host-panel, .host-shell .list-row { background: linear-gradient(145deg,#fffef7,#e9e8dc); border: 1px solid #d5d6c8; box-shadow: 7px 7px 18px rgba(24,43,32,.12), -5px -5px 14px rgba(255,255,255,.9), inset 1px 1px 0 rgba(255,255,255,.9); color: #26382e; border-radius: 18px; }
+.host-shell input, .host-shell select { color: #26382e !important; background: #f4f3e9 !important; border: 1px solid #c9cdbd !important; box-shadow: inset 3px 3px 7px rgba(39,55,43,.10), inset -2px -2px 5px rgba(255,255,255,.85); min-height: 46px; border-radius: 12px !important; font-size: 15px !important; }
+.host-shell input::placeholder { color: #68766b; opacity: 1; }
+.host-shell label { color: #34483a; font-weight: 650; font-size: 14px; }
+.host-shell .muted { color: #59685d !important; }
+.host-shell .host-sidebar { background: linear-gradient(160deg,#245b43,#123e2e) !important; }
+.host-shell .host-sidebar button { color: #e6f2e9; min-height: 46px; font-weight: 650; }
+.host-shell .host-sidebar button.active { background: linear-gradient(145deg,#34795a,#20543d); box-shadow: inset 2px 2px 5px rgba(0,0,0,.18), 2px 2px 7px rgba(0,0,0,.15); }
+.host-week-copy { margin-top: 18px; padding: 22px; }
+.host-week-copy-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.host-week-copy-grid label { display:grid; gap:7px; }
+.host-copy-message { color:#245f43; font-weight:650; background:#e2f1e5; border:1px solid #b8d7c0; border-radius:12px; padding:12px 14px; }
+.host-student-attendance-summary { display:flex; flex-direction:column; min-width:135px; padding:10px 13px; border-radius:13px; background:linear-gradient(145deg,#f5f6e9,#e5eadc); box-shadow:inset 2px 2px 5px rgba(35,57,41,.08), 2px 2px 6px rgba(255,255,255,.9); color:#285b40; }
+.host-student-attendance-summary strong { font-size:22px; line-height:1.1; }
+.host-student-attendance-summary span { font-size:11px; font-weight:700; }
+.host-student-attendance-summary small { color:#59685d; font-size:10px; }
+.aura-confirm-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:rgba(9,20,14,.62); backdrop-filter:blur(8px); }
+.aura-confirm-dialog { width:min(100%,440px); padding:28px; border-radius:24px; color:#26382e; background:linear-gradient(145deg,#fffef8,#e9e9dd); border:1px solid #d5d7c9; box-shadow:14px 14px 36px rgba(0,0,0,.24),-7px -7px 22px rgba(255,255,255,.6); }
+.aura-confirm-dialog h2 { margin:10px 0 8px; font-size:24px; color:#1e3428; }
+.aura-confirm-dialog p { color:#56665b; line-height:1.6; }
+.aura-confirm-icon { width:48px; height:48px; display:grid; place-items:center; border-radius:15px; color:#286344; background:#e0eee2; box-shadow:inset 2px 2px 5px rgba(30,70,44,.10),3px 3px 8px rgba(255,255,255,.9); }
+.aura-confirm-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.aura-confirm-actions button { min-height:44px; padding:0 17px; border-radius:12px; font-weight:700; cursor:pointer; }
+.aura-confirm-actions .secondary-btn { color:#34483a; background:#f2f2e9; border:1px solid #cbd1c5; }
+.aura-confirm-actions .danger-btn { color:#fff; background:linear-gradient(145deg,#b94b48,#91312f); border:1px solid #87312d; }
+.aura-confirm-error { padding:11px; margin-top:12px; color:#8b2727; background:#fae6e3; border-radius:10px; font-size:13px; }
+@media(max-width:640px) { .host-week-copy-grid { grid-template-columns:1fr; } .host-student-attendance-summary { min-width:0; flex:1; } .aura-confirm-dialog { padding:22px; } .aura-confirm-actions { display:grid; grid-template-columns:1fr; } .aura-confirm-actions button { width:100%; } .host-shell .host-panel { padding:16px !important; } }

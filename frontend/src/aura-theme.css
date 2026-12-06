@@ -154,3 +154,13 @@ input, select, textarea { color: #c4cbc6; }
 input::placeholder, textarea::placeholder { color: #7f8b82; }
 :focus-visible { outline-color: #83bd91; }
 ::selection { color: #071009; background: #83bd91; }
+
+/* Global typography pass: dark readable text on light skeuomorphic surfaces */
+:root { --aura-ink: #202b23; --aura-ink-soft: #435247; --aura-muted-ink: #59675d; }
+.aura-theme-light, .aura-host-schedule-panel, .aura-host-schedule-periods, .aura-host-schedule-copy,
+.aura-schedule-page-head, #aura-schedule-panel, .aura-calendar-popover {
+  color: var(--aura-ink) !important;
+}
+.aura-host-schedule-panel *, .aura-host-schedule-periods *, .aura-host-schedule-copy * {
+  text-shadow: none !important;
+}
