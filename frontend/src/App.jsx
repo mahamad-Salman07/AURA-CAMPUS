@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./auth/AuthPremium.css";
 import "./auth/Auth.css";
+import "./host-refinements.css";
+import "./schedule-skeuomorphic.css";
+import "./aura-dashboard-schedule-overrides.css";
 import OpeningAnimation from "./auth/OpeningAnimation.jsx";
 
 import Dashboard from "./Dashboard.jsx";
@@ -48,7 +51,7 @@ import {
   UserPlus,
 
   Users,
-
+  Trash2,
   X,
 
 } from "lucide-react";
@@ -64,6 +67,7 @@ const STORAGE_KEYS = {
   attendance: "aura_attendance",
 
   timetable: "aura_timetable",
+  timetableWeeks: "aura_timetable_weeks",
 
   holidays: "aura_holidays",
 
@@ -447,6 +451,7 @@ export default function App() {
   );
 
   const [timetable, setTimetable] = useState(() => getInitialTimetable());
+  const [timetableWeeks, setTimetableWeeks] = useState(() => readStorage(STORAGE_KEYS.timetableWeeks, {}));
 
   const [holidays, setHolidays] = useState(() =>
 
@@ -551,6 +556,10 @@ export default function App() {
   }, [timetable]);
 
   useEffect(() => {
+    writeStorage(STORAGE_KEYS.timetableWeeks, timetableWeeks);
+  }, [timetableWeeks]);
+
+  useEffect(() => {
 
     writeStorage(STORAGE_KEYS.holidays, holidays);
 
@@ -611,6 +620,10 @@ export default function App() {
 
         setTimetable={setTimetable}
 
+        timetableWeeks={timetableWeeks}
+        setTimetableWeeks={setTimetableWeeks}
+
+        attendance={attendance}
         holidays={holidays}
 
         setHolidays={setHolidays}
@@ -638,6 +651,7 @@ export default function App() {
       setAttendance={setAttendance}
 
       timetable={timetable}
+      timetableWeeks={timetableWeeks}
 
       holidays={holidays}
 
@@ -668,6 +682,8 @@ function AuthScreen({
 }) {
 
   const [isRegister, setIsRegister] = useState(false);
+  const [isHostLogin, setIsHostLogin] = useState(false);
+  const [hostUsername, setHostUsername] = useState("host");
 
   const [roll, setRoll] = useState("");
 
@@ -821,7 +837,11 @@ function AuthScreen({
     event.preventDefault();
     setError("");
 
-    const username = roll.trim().toLowerCase();
+    const username = isHostLogin ? hostUsername.trim().toLowerCase() : roll.trim().toLowerCase();
+    if (isHostLogin && username !== "host") {
+      setError("Enter the Host username: host.");
+      return;
+    }
     if (username === "host") {
       const hostEmail = String(import.meta.env.VITE_AURA_HOST_EMAIL || "").trim();
       if (isRegister) {
@@ -1197,6 +1217,10 @@ function AuthScreen({
           .aura-auth-hero>div:last-child{display:none}
           .aura-simple-card{padding:30px 32px}
         }
+        .aura-account-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-10px 0 20px;padding:5px;border:1px solid rgba(130,170,148,.22);border-radius:13px;background:rgba(4,15,12,.45)}
+        .aura-account-mode button{border:1px solid transparent;border-radius:9px;padding:10px 12px;background:transparent;color:#a9b8b0;font-weight:700;cursor:pointer}
+        .aura-account-mode button.selected{background:linear-gradient(145deg,#234c39,#183728);border-color:rgba(127,211,158,.45);color:#c9f4d8;box-shadow:inset 0 1px rgba(255,255,255,.1),0 3px 8px rgba(0,0,0,.2)}
+        .aura-account-mode button:focus-visible{outline:2px solid #80d6a0;outline-offset:2px}
         @media(max-width:520px){
           .aura-simple-auth{padding:14px}
           .aura-auth-layout{border-radius:18px}
@@ -1241,21 +1265,28 @@ function AuthScreen({
         </div>
 
         <header className="aura-simple-heading">
-          <p className="eyebrow">{isRegister ? "STUDENT REGISTRATION" : "STUDENT PORTAL"}</p>
-          <h1>{isRegister ? "Create your account" : "Welcome back"}</h1>
-          <p>{isRegister ? "Enter your details to register for AURA Campus." : "Sign in to view your attendance and class schedule."}</p>
+          <p className="eyebrow">{isRegister ? "STUDENT REGISTRATION" : isHostLogin ? "HOST ADMINISTRATION" : "STUDENT PORTAL"}</p>
+          <h1>{isRegister ? "Create your account" : isHostLogin ? "Host sign in" : "Welcome back"}</h1>
+          <p>{isRegister ? "Enter your details to register for AURA Campus." : isHostLogin ? "Sign in to manage students, attendance settings and campus data." : "Sign in to view your attendance and class schedule."}</p>
         </header>
 
         <div className="aura-simple-tabs" role="tablist" aria-label="Account action">
           <button type="button" role="tab" aria-selected={!isRegister} className={!isRegister ? "active" : ""}
-            onClick={() => { setIsRegister(false); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); setRecoveryOpen(false); }}>
+            onClick={() => { setIsRegister(false); setIsHostLogin(false); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); setRecoveryOpen(false); }}>
             Sign in
           </button>
           <button type="button" role="tab" aria-selected={isRegister} className={isRegister ? "active" : ""}
-            onClick={() => { setIsRegister(true); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); setRecoveryOpen(false); }}>
+            onClick={() => { setIsRegister(true); setIsHostLogin(false); setError(""); setOtp(""); setOtpSent(false); setEmailVerified(false); setRecoveryOpen(false); }}>
             Create account
           </button>
         </div>
+
+        {!isRegister && !recoveryOpen && (
+          <div className="aura-account-mode" aria-label="Choose account type">
+            <button type="button" className={!isHostLogin ? "selected" : ""} onClick={() => { setIsHostLogin(false); setHostUsername("host"); setError(""); setPassword(""); }}>Student login</button>
+            <button type="button" className={isHostLogin ? "selected" : ""} onClick={() => { setIsHostLogin(true); setError(""); setPassword(""); }}>Host login</button>
+          </div>
+        )}
 
                   {recoveryOpen && !isRegister && <section className="aura-simple-recovery aura-glass-panel" aria-label="Forgot password verification">
             <div className="aura-recovery-heading">
@@ -1327,25 +1358,25 @@ function AuthScreen({
           </section>}
 
         {!recoveryOpen && <form className="aura-simple-form" onSubmit={submit}>
-          <label className="aura-simple-field">
-            Student roll number
-            <div className="aura-simple-input">
-              <span className="aura-simple-prefix">24AFAID</span>
-              <input
-                value={roll.replace(/^24AFAID/i, "")}
-                onChange={(event) => {
+          {isHostLogin ? (
+            <label className="aura-simple-field">Host username
+              <div className="aura-simple-input">
+                <input value={hostUsername} onChange={(event) => { setHostUsername(event.target.value); setError(""); }} placeholder="Enter Host username" autoComplete="username" aria-label="Host username" />
+              </div>
+              <small className="aura-simple-hint">Use the Host account configured by the application administrator.</small>
+            </label>
+          ) : (
+            <label className="aura-simple-field">Student roll number
+              <div className="aura-simple-input">
+                <span className="aura-simple-prefix">24AFAID</span>
+                <input value={roll.replace(/^24AFAID/i, "")} onChange={(event) => {
                   const digits = event.target.value.replace(/\D/g, "").slice(0, 3);
-                  setRoll(digits ? `24AFAID${digits}` : "");
-                  setError("");
-                  setOtpSent(false); setEmailVerified(false); setOtp("");
-                }}
-                placeholder="Enter 3-digit number"
-                inputMode="numeric" maxLength={3} autoComplete="username"
-                aria-label="Three digit student roll number"
-              />
-            </div>
-            <small className="aura-simple-hint">Valid student numbers: 001–114</small>
-          </label>
+                  setRoll(digits ? `24AFAID${digits}` : ""); setError(""); setOtpSent(false); setEmailVerified(false); setOtp("");
+                }} placeholder="Enter 3-digit number" inputMode="numeric" maxLength={3} autoComplete="username" aria-label="Three digit student roll number" />
+              </div>
+              <small className="aura-simple-hint">Valid student numbers: 001–114</small>
+            </label>
+          )}
 
           {isRegister && <>
             <label className="aura-simple-field">Full name
@@ -1383,7 +1414,7 @@ function AuthScreen({
             {isRegister && <small className="aura-simple-hint">Use at least 6 characters.</small>}
           </label>
 
-          {!isRegister && <div className="aura-simple-options">
+          {!isRegister && !isHostLogin && <div className="aura-simple-options">
             <label className="aura-simple-remember">
               <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} />
               Remember me
@@ -1464,6 +1495,7 @@ function StudentApp({
   setAttendance,
 
   timetable,
+  timetableWeeks = {},
 
   holidays,
 
@@ -1476,6 +1508,7 @@ function StudentApp({
   const [date, setDate] = useState(formatDate(new Date()));
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showStudentLogoutConfirm, setShowStudentLogoutConfirm] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const current = parseDate(formatDate(new Date()));
@@ -1489,6 +1522,20 @@ function StudentApp({
     session.section ||
 
     "A";
+
+  const getWeekKeyForDate = (dateValue) => {
+    const value = parseDate(dateValue);
+    const day = value.getDay();
+    value.setDate(value.getDate() - ((day + 6) % 7));
+    return formatDate(value);
+  };
+
+  const getPeriodsForDate = (dateValue, dayNameValue) => {
+    const weekKey = getWeekKeyForDate(dateValue);
+    const week = timetableWeeks?.[weekKey];
+    const override = week?.[effectiveSection]?.[dayNameValue];
+    return Array.isArray(override) ? override : (timetable?.[effectiveSection]?.[dayNameValue] || []);
+  };
 
   const records = attendance[session.roll] || {};
 
@@ -1587,7 +1634,7 @@ function StudentApp({
         const dateValue = formatDate(cursor);
         const dayNameValue = getDayName(dateValue);
         if (!isHolidayDate(dateValue, dayNameValue)) {
-          const periods = (timetable?.[effectiveSection]?.[dayNameValue] || [])
+          const periods = getPeriodsForDate(formatDate(cursor), dayNameValue)
             .filter((item) => Array.isArray(item) && String(item[3]).toLowerCase() !== "break");
           periods.forEach(([periodStart, , subject], index) => {
             const classId = `${effectiveSection}_${dayNameValue}_${index}_${periodStart}_${subject}`;
@@ -1607,7 +1654,7 @@ function StudentApp({
       ifMissAll: projectedTotal ? Number(((marked.present / projectedTotal) * 100).toFixed(2)) : 0,
       hasFutureClasses: remaining > 0,
     };
-  }, [records, timetable, effectiveSection, holidays]);
+  }, [records, timetable, timetableWeeks, effectiveSection, holidays]);
 
   const markAttendance = (classId, status) => {
 
@@ -1667,7 +1714,7 @@ function StudentApp({
 
   const isOutsideDataRange = date < START_DATE || date > END_DATE;
 
-  const classes = isOutsideDataRange ? [] : (timetable?.[effectiveSection]?.[dayName] || []);
+  const classes = isOutsideDataRange ? [] : getPeriodsForDate(date, dayName);
 
   const usableClasses = classes.filter(
 
@@ -1727,7 +1774,7 @@ function StudentApp({
 
           type="button"
 
-          onClick={onLogout}
+          onClick={() => setShowStudentLogoutConfirm(true)}
 
           aria-label="Logout"
 
@@ -1803,7 +1850,7 @@ function StudentApp({
 
           </button>
 
-          <button type="button" onClick={onLogout}>
+          <button type="button" onClick={() => { setShowStudentLogoutConfirm(true); setMenuOpen(false); }}>
 
             <LogOut size={17} />
 
@@ -2582,6 +2629,20 @@ function AttendanceHistory({
 
       </div>
 
+      {showStudentLogoutConfirm && (
+        <div className="aura-confirm-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowStudentLogoutConfirm(false); }}>
+          <section className="aura-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="student-logout-title" aria-describedby="student-logout-description">
+            <div className="aura-confirm-icon"><LogOut size={23} /></div>
+            <h2 id="student-logout-title">Log out of AURA?</h2>
+            <p id="student-logout-description">You will need to sign in again to access your attendance and schedule.</p>
+            <div className="aura-confirm-actions">
+              <button className="secondary-btn" type="button" onClick={() => setShowStudentLogoutConfirm(false)}>Stay signed in</button>
+              <button className="danger-btn" type="button" onClick={onLogout}>Log out</button>
+            </div>
+          </section>
+        </div>
+      )}
+
     </section>
 
   );
@@ -2693,8 +2754,10 @@ function HostApp({
   setStudents,
 
   timetable,
-
   setTimetable,
+  timetableWeeks = {},
+  setTimetableWeeks = () => {},
+  attendance = {},
 
   holidays,
 
@@ -2707,6 +2770,7 @@ function HostApp({
 }) {
 
   const [page, setPage] = useState("dashboard");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   return (
 
@@ -2734,7 +2798,7 @@ function HostApp({
 
           type="button"
 
-          onClick={onLogout}
+          onClick={() => setShowLogoutConfirm(true)}
 
         >
 
@@ -2871,11 +2935,10 @@ function HostApp({
           {page === "classes" && (
 
             <HostClasses
-
               timetable={timetable}
-
               setTimetable={setTimetable}
-
+              timetableWeeks={timetableWeeks}
+              setTimetableWeeks={setTimetableWeeks}
             />
 
           )}
@@ -2883,11 +2946,9 @@ function HostApp({
           {page === "students" && (
 
             <HostStudents
-
               students={students}
-
               setStudents={setStudents}
-
+              attendance={attendance}
             />
 
           )}
@@ -2919,6 +2980,7 @@ function HostApp({
         </main>
 
       </div>
+      {showLogoutConfirm && <div className="aura-confirm-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowLogoutConfirm(false); }}><section className="aura-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="host-logout-title" aria-describedby="host-logout-description"><div className="aura-confirm-icon"><LogOut size={23}/></div><h2 id="host-logout-title">Log out of AURA?</h2><p id="host-logout-description">Your host session will end. You can sign in again at any time.</p><div className="aura-confirm-actions"><button className="secondary-btn" type="button" onClick={() => setShowLogoutConfirm(false)}>Stay signed in</button><button className="danger-btn" type="button" onClick={onLogout}>Log out</button></div></section></div>}
 
     </div>
 
@@ -3071,11 +3133,10 @@ function HostDashboard({
 \\========================================================= */
 
 function HostClasses({
-
   timetable,
-
   setTimetable,
-
+  timetableWeeks = {},
+  setTimetableWeeks = () => {},
 }) {
 
   const [section, setSection] = useState("A");
@@ -3089,8 +3150,39 @@ function HostClasses({
   const [subject, setSubject] = useState("");
 
   const [type, setType] = useState("Class");
+  const [sourceWeek, setSourceWeek] = useState("");
+  const [targetWeek, setTargetWeek] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
 
-  const periods = timetable?.[section]?.[day] || [];
+  const mondayKey = (value) => {
+    const date = parseDate(value);
+    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+    return formatDate(date);
+  };
+  const editingWeekKey = targetWeek ? mondayKey(targetWeek) : "";
+  const periods = (editingWeekKey && timetableWeeks?.[editingWeekKey]?.[section]?.[day]) || timetable?.[section]?.[day] || [];
+  const subjectOptions = useMemo(() => {
+    const values = new Set();
+    Object.values(timetable || {}).forEach((sectionDays) => Object.values(sectionDays || {}).forEach((items) => (items || []).forEach((item) => {
+      const name = String(item?.[2] || "").trim();
+      if (name && !["break", "holiday"].includes(String(item?.[3] || "").toLowerCase()) && !["break", "holiday"].includes(name.toLowerCase())) values.add(name);
+    })));
+    return [...values].sort((a,b) => a.localeCompare(b));
+  }, [timetable]);
+
+  const copyPreviousWeek = () => {
+    if (!sourceWeek || !targetWeek) { setCopyMessage("Choose both the previous week and the week to update."); return; }
+    const source = mondayKey(sourceWeek);
+    const target = mondayKey(targetWeek);
+    if (source === target) { setCopyMessage("Choose two different weeks."); return; }
+    const sourceData = timetableWeeks?.[source] || {
+      A: Object.fromEntries(Object.keys(DEFAULT_TIMETABLE.A).map((d) => [d, timetable?.A?.[d] || []])),
+      B: Object.fromEntries(Object.keys(DEFAULT_TIMETABLE.B).map((d) => [d, timetable?.B?.[d] || []])),
+    };
+    const clone = (value) => JSON.parse(JSON.stringify(value));
+    setTimetableWeeks((current) => ({ ...current, [target]: clone(sourceData) }));
+    setCopyMessage(`Copied ${source} timetable into the week starting ${target}. You can now edit that week independently.`);
+  };
 
   const addPeriod = (event) => {
 
@@ -3110,25 +3202,17 @@ function HostClasses({
 
     ];
 
-    setTimetable((current) => ({
-
-      ...current,
-
-      [section]: {
-
-        ...current[section],
-
-        [day]: [
-
-          ...(current[section]?.[day] || []),
-
-          newPeriod,
-
-        ],
-
-      },
-
-    }));
+    if (editingWeekKey) {
+      setTimetableWeeks((current) => {
+        const existingWeek = current?.[editingWeekKey] || {
+          A: Object.fromEntries(Object.keys(DEFAULT_TIMETABLE.A).map((d) => [d, timetable?.A?.[d] || []])),
+          B: Object.fromEntries(Object.keys(DEFAULT_TIMETABLE.B).map((d) => [d, timetable?.B?.[d] || []])),
+        };
+        return { ...current, [editingWeekKey]: { ...existingWeek, [section]: { ...(existingWeek?.[section] || {}), [day]: [...(existingWeek?.[section]?.[day] || timetable?.[section]?.[day] || []), newPeriod] } } };
+      });
+    } else {
+      setTimetable((current) => ({ ...current, [section]: { ...current[section], [day]: [...(current[section]?.[day] || []), newPeriod] } }));
+    }
 
     setSubject("");
 
@@ -3136,23 +3220,18 @@ function HostClasses({
 
   const deletePeriod = (index) => {
 
-    setTimetable((current) => ({
-
-      ...current,
-
-      [section]: {
-
-        ...current[section],
-
-        [day]: current[section][day].filter(
-
-          (_, itemIndex) => itemIndex !== index
-
-        ),
-
-      },
-
-    }));
+    if (editingWeekKey) {
+      setTimetableWeeks((current) => {
+        const existingWeek = current?.[editingWeekKey] || {
+          A: Object.fromEntries(Object.keys(DEFAULT_TIMETABLE.A).map((d) => [d, timetable?.A?.[d] || []])),
+          B: Object.fromEntries(Object.keys(DEFAULT_TIMETABLE.B).map((d) => [d, timetable?.B?.[d] || []])),
+        };
+        const dayItems = existingWeek?.[section]?.[day] || timetable?.[section]?.[day] || [];
+        return { ...current, [editingWeekKey]: { ...existingWeek, [section]: { ...(existingWeek?.[section] || {}), [day]: dayItems.filter((_, itemIndex) => itemIndex !== index) } } };
+      });
+    } else {
+      setTimetable((current) => ({ ...current, [section]: { ...current[section], [day]: (current?.[section]?.[day] || []).filter((_, itemIndex) => itemIndex !== index) } }));
+    }
 
   };
 
@@ -3160,7 +3239,7 @@ function HostClasses({
 
     <>
 
-      <p className="eyebrow">TIMETABLE MANAGEMENT</p>
+      <div className="aura-host-schedule-heading"><p className="eyebrow">TIMETABLE MANAGEMENT</p><span className="aura-host-schedule-tag">SCHEDULE EDITOR</span></div>
 
       <h1>Classes</h1>
 
@@ -3170,7 +3249,7 @@ function HostClasses({
 
       </p>
 
-      <div className="host-panel">
+      <div className="host-panel aura-host-schedule-panel">
 
         <div className="segmented">
 
@@ -3314,19 +3393,17 @@ function HostClasses({
 
             Subject / activity
 
-            <input
-
-              value={subject}
-
-              onChange={(event) =>
-
-                setSubject(event.target.value)
-
-              }
-
-              placeholder="Example: Data Science"
-
-            />
+            <select value={subject} onChange={(event) => {
+              setSubject(event.target.value);
+              if (event.target.value === "Break") setType("Break");
+              else if (event.target.value === "Holiday") setType("Holiday");
+              else if (type === "Break" || type === "Holiday") setType("Class");
+            }}>
+              <option value="">Choose a subject</option>
+              {subjectOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+              <option value="Break">Break</option>
+              <option value="Holiday">Holiday</option>
+            </select>
 
           </label>
 
@@ -3420,7 +3497,7 @@ function HostClasses({
 
       </div>
 
-      <div className="host-panel">
+      <div className="host-panel aura-host-schedule-periods">
 
         <p className="eyebrow">
 
@@ -3488,6 +3565,21 @@ function HostClasses({
 
       </div>
 
+      <section className="host-panel host-week-copy aura-host-schedule-copy">
+        <div className="panel-heading">
+          <span className="eyebrow">WEEKLY TIMETABLE</span>
+          <h2>Same as last week</h2>
+          <p className="muted">Copy the complete Monday–Sunday timetable to another week. Then choose the target week below; timetable edits will apply only to that week.</p>
+        </div>
+        <div className="host-week-copy-grid">
+          <label>Previous week (any date)<input type="date" value={sourceWeek} onChange={(e) => setSourceWeek(e.target.value)} /></label>
+          <label>Week to update (any date)<input type="date" value={targetWeek} onChange={(e) => setTargetWeek(e.target.value)} /></label>
+        </div>
+        <button className="primary-btn" type="button" onClick={copyPreviousWeek}> <CalendarDays size={17}/> Copy full previous week </button>
+        {copyMessage && <p className="host-copy-message" role="status">{copyMessage}</p>}
+        {editingWeekKey && <p className="host-copy-message">Week-specific editing is active for week starting {editingWeekKey}. Clear the target date to edit the recurring timetable.</p>}
+      </section>
+
     </>
 
   );
@@ -3501,14 +3593,15 @@ function HostClasses({
 \\========================================================= */
 
 function HostStudents({
-
   students,
-
   setStudents,
-
+  attendance = {},
 }) {
 
   const [search, setSearch] = useState("");
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = students.filter((student) =>
 
@@ -3520,14 +3613,19 @@ function HostStudents({
 
   );
 
-  const deleteStudent = (id) => {
-
-    setStudents((current) =>
-
-      current.filter((student) => student.id !== id)
-
-    );
-
+  const deleteStudent = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      const { data, error } = await supabase.functions.invoke("delete-student-account", { body: { userId: pendingDelete.id } });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "The server did not confirm account deletion.");
+      setStudents((current) => current.filter((student) => student.id !== pendingDelete.id));
+      setPendingDelete(null);
+    } catch (error) {
+      setDeleteError(error?.message || "Unable to delete this login account. Deploy the secure Supabase function first.");
+    } finally { setDeleting(false); }
   };
 
   return (
@@ -3584,7 +3682,13 @@ function HostStudents({
 
         ) : (
 
-          filtered.map((student) => (
+          filtered.map((student) => {
+            const records = attendance?.[student.roll] || {};
+            const present = Object.values(records).filter((value) => value === "present").length;
+            const absent = Object.values(records).filter((value) => value === "absent").length;
+            const total = present + absent;
+            const percent = total ? Math.round((present / total) * 100) : 0;
+            return (
 
             <div
 
@@ -3623,6 +3727,11 @@ function HostStudents({
                   {student.email}
 
                 </div>
+                <div className="host-student-attendance-summary">
+                  <strong>{percent}%</strong>
+                  <span>Overall attendance</span>
+                  <small>{present} present · {absent} absent</small>
+                </div>
 
               </div>
 
@@ -3630,11 +3739,7 @@ function HostStudents({
 
                 type="button"
 
-                onClick={() =>
-
-                  deleteStudent(student.id)
-
-                }
+                onClick={() => { setPendingDelete(student); setDeleteError(""); }}
 
                 aria-label={`Delete ${student.roll}`}
 
@@ -3646,11 +3751,12 @@ function HostStudents({
 
             </div>
 
-          ))
+          ); })
 
         )}
 
       </div>
+      {pendingDelete && <div className="aura-confirm-overlay" role="presentation"><section className="aura-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-student-title"><div className="aura-confirm-icon"><Trash2 size={23}/></div><span className="eyebrow">ACCOUNT REMOVAL</span><h2 id="delete-student-title">Delete student login?</h2><p>This permanently removes <strong>{pendingDelete.name}</strong> ({pendingDelete.roll}) from Supabase Authentication and deletes their student profile. This cannot be undone.</p>{deleteError && <div className="aura-confirm-error">{deleteError}</div>}<div className="aura-confirm-actions"><button type="button" className="secondary-btn" onClick={() => setPendingDelete(null)} disabled={deleting}>Cancel</button><button type="button" className="danger-btn" onClick={deleteStudent} disabled={deleting}>{deleting ? "Deleting…" : "Delete login account"}</button></div></section></div>}
 
     </>
 

@@ -1,0 +1,287 @@
+/* AURA CAMPUS — corrected dashboard + schedule theme */
+:root {
+  --aura-font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  --aura-page-bg: #eeeadd;
+  --aura-panel-bg: #f8f6ed;
+  --aura-panel-low: #e8e6d9;
+  --aura-ink: #18251d;
+  --aura-muted: #536357;
+  --aura-green: #075438;
+  --aura-green-deep: #063b2b;
+  --aura-green-soft: #dce9dc;
+  --aura-border: #d3d9ca;
+  --aura-shadow: 7px 8px 18px rgba(53,67,48,.16), -5px -5px 14px rgba(255,255,248,.86);
+}
+
+/* Global typography and page */
+html, body, #root { min-height:100%; background:var(--aura-page-bg)!important; color:var(--aura-ink)!important; }
+body, button, input, select, textarea { font-family:var(--aura-font-family)!important; }
+body { background:linear-gradient(135deg,#f1eee3 0%,var(--aura-page-bg) 52%,#e6e4d7 100%)!important; }
+.app-shell,.student-shell,.main-content,.page-content,.content-area { background:transparent!important; color:var(--aura-ink)!important; }
+
+/* Navigation */
+.topbar,.app-topbar,.student-topbar,.sidebar,.app-sidebar,.student-sidebar,.mobile-nav,.drawer {
+  background:linear-gradient(145deg,#0b4b35,#062f24)!important; color:#f6f6eb!important;
+  border-color:rgba(191,220,194,.2)!important;
+  box-shadow:0 5px 18px rgba(8,43,30,.2),inset 0 1px rgba(255,255,255,.12)!important;
+}
+.sidebar a,.sidebar button,.app-sidebar a,.app-sidebar button,.student-sidebar a,.student-sidebar button,.topbar button { color:#f4f4e9!important; }
+.sidebar .active,.app-sidebar .active,.student-sidebar .active,.sidebar a[aria-current="page"],.app-sidebar a[aria-current="page"] {
+  background:linear-gradient(145deg,#176b49,#0c5439)!important; color:#fff!important; border-radius:13px!important;
+}
+
+/* Dashboard cards */
+.aura-dashboard { color:var(--aura-ink)!important; font-family:var(--aura-font-family)!important; }
+.aura-dashboard .aura-glass,.aura-dashboard .aura-stat,.aura-dashboard .aura-subject-panel,
+.aura-dashboard .aura-subject-row,.aura-dashboard .aura-live-forecast-card,.aura-dashboard .aura-motivation {
+  color:var(--aura-ink)!important; background:linear-gradient(145deg,#fffef8,var(--aura-panel-bg) 60%,var(--aura-panel-low))!important;
+  border:1px solid var(--aura-border)!important; border-radius:20px!important; box-shadow:var(--aura-shadow)!important;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+.aura-dashboard .aura-welcome {
+  min-height:220px; padding:clamp(24px,3.5vw,38px)!important;
+  background:radial-gradient(ellipse at 88% 8%,rgba(139,190,147,.18),transparent 38%),linear-gradient(120deg,#075238,#0c6544 58%,#06432f)!important;
+  color:#fff!important; border:1px solid #2c7654!important;
+  box-shadow:0 12px 24px rgba(17,68,45,.2),inset 0 1px rgba(255,255,255,.2)!important;
+}
+.aura-dashboard .aura-welcome h1,.aura-dashboard .aura-welcome h1 span,.aura-dashboard .aura-welcome p,
+.aura-dashboard .aura-welcome .aura-kicker,.aura-dashboard .aura-welcome-meta { color:#f8f8ef!important; }
+.aura-dashboard .aura-welcome-sub { color:#e0eee2!important; }
+.aura-dashboard .aura-kicker,.aura-dashboard .aura-section-label { color:#176342!important; }
+.aura-dashboard .aura-stat p,.aura-dashboard .aura-live-forecast-card>span,.aura-dashboard .aura-live-forecast-card>small,
+.aura-dashboard .aura-forecast-note,.aura-dashboard .aura-ring-wrap>p,.aura-dashboard .aura-subject-main small { color:var(--aura-muted)!important; }
+.aura-dashboard .aura-stat strong,.aura-dashboard .aura-live-forecast-card>strong,.aura-dashboard .aura-panel-heading h2,
+.aura-dashboard .aura-subject-name-line strong,.aura-dashboard .aura-motivation-copy h2 { color:var(--aura-ink)!important; }
+.aura-dashboard .aura-live-forecast-card.attend>strong { color:#176b43!important; }
+.aura-dashboard .aura-live-forecast-card.miss>strong { color:#a33d36!important; }
+.aura-dashboard .aura-progress-ring { background:conic-gradient(#168052 var(--aura-progress),#d8e1d4 var(--aura-progress))!important; box-shadow:none!important; }
+.aura-dashboard .aura-progress-ring>div { background:#f7f5eb!important; border:1px solid #d4ddce!important; }
+.aura-dashboard .aura-progress-ring strong { color:var(--aura-ink)!important; }
+.aura-dashboard .aura-progress-ring span { color:var(--aura-muted)!important; }
+.aura-dashboard .aura-schedule-cta { color:#fff!important; background:linear-gradient(145deg,#218052,#075438)!important; border:1px solid #4c9870!important; box-shadow:4px 5px 10px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.2)!important; }
+.aura-dashboard .aura-stat-icon.cyan,.aura-dashboard .aura-stat-icon.green { color:#176b43!important; background:#dcebdd!important; }
+.aura-dashboard .aura-stat-icon.red { color:#9d4941!important; background:#f1dfd9!important; }
+.aura-dashboard .aura-stat-icon.violet { color:#5e5a8a!important; background:#e7e3f0!important; }
+.aura-dashboard .aura-subject-row:hover { background:#f1f2e8!important; }
+.aura-dashboard .aura-progress-track { background:#dce2d7!important; }
+
+/* Schedule hero */
+.aura-schedule-page-head {
+  position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:22px;
+  min-height:170px; margin:0 0 18px!important; padding:28px 34px!important; border:1px solid #2b7753!important;
+  border-radius:24px!important;
+  background:radial-gradient(ellipse at 82% 0%,rgba(113,177,132,.22),transparent 38%),linear-gradient(115deg,#075238,#0b6545 62%,#06412e)!important;
+  box-shadow:0 12px 24px rgba(24,67,45,.2),inset 0 1px rgba(255,255,255,.2)!important;
+}
+.aura-schedule-page-head h1 { color:#fff!important; font-size:clamp(30px,4vw,43px)!important; letter-spacing:-.04em; }
+.aura-schedule-page-head .eyebrow { color:#d2e8d6!important; font-weight:850; letter-spacing:.14em; }
+.aura-schedule-page-head .muted { color:#e2eee3!important; }
+.aura-schedule-page-head .aura-back-dashboard { color:#fff!important; background:linear-gradient(145deg,#247d54,#075238)!important; border:1px solid #4b936d!important; box-shadow:4px 5px 10px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.18)!important; }
+
+/* Schedule surface and week picker */
+#aura-schedule-panel {
+  padding:clamp(18px,2.5vw,30px)!important; color:var(--aura-ink)!important;
+  background:linear-gradient(145deg,#fffef8,#f4f2e8 60%,#e8e7db)!important;
+  border:1px solid #d6dccf!important; border-radius:24px!important; box-shadow:var(--aura-shadow)!important;
+}
+#aura-schedule-panel .panel-head h2 { color:#17251d!important; font-size:clamp(22px,2.5vw,30px)!important; }
+#aura-schedule-panel .panel-head .eyebrow { color:#176342!important; }
+#aura-schedule-panel .date-controls button,#aura-schedule-panel .aura-calendar-trigger {
+  color:#fff!important; background:linear-gradient(145deg,#218052,#075438)!important; border:1px solid #246b49!important;
+  border-radius:12px!important; box-shadow:4px 5px 9px rgba(46,73,49,.18),inset 0 1px rgba(255,255,255,.18)!important;
+}
+#aura-schedule-panel .date-picker-row { color:#35483a!important; }
+#aura-schedule-panel .campx-week-strip {
+  padding:7px!important; border:1px solid #d4dccf!important; border-radius:18px!important;
+  background:linear-gradient(145deg,#e9eddf,#f8f7ee)!important;
+  box-shadow:inset 3px 3px 7px rgba(99,112,91,.12),inset -3px -3px 7px rgba(255,255,255,.8)!important;
+}
+#aura-schedule-panel .campx-week-day { color:#3c5142!important; background:transparent!important; border:1px solid transparent!important; border-radius:14px!important; }
+#aura-schedule-panel .campx-week-day span { color:#536b58!important; }
+#aura-schedule-panel .campx-week-day strong { color:#1a2a20!important; }
+#aura-schedule-panel .campx-week-day.selected { color:#fff!important; background:linear-gradient(145deg,#126b45,#06432f)!important; border-color:#2b7651!important; box-shadow:4px 5px 10px rgba(35,83,53,.2),inset 0 1px rgba(255,255,255,.16)!important; }
+#aura-schedule-panel .campx-week-day.selected span,#aura-schedule-panel .campx-week-day.selected strong { color:#fff!important; }
+
+/* Class cards — matches the actual JSX order:
+   .class-time | .class-info (type pill + subject) | .attendance-actions
+   Do not assign grid areas to .type-pill: it is nested inside .class-info. */
+#aura-schedule-panel .class-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+#aura-schedule-panel .class-card {
+  display: grid !important;
+  grid-template-columns: minmax(125px, 0.72fr) minmax(0, 1.6fr) minmax(190px, 0.95fr) !important;
+  grid-template-areas: "time info actions" !important;
+  align-items: center !important;
+  column-gap: 18px !important;
+  row-gap: 12px !important;
+  min-width: 0 !important;
+  padding: 16px 18px !important;
+  overflow: visible !important;
+  color: var(--aura-ink) !important;
+  background: linear-gradient(145deg, #fffef8, #efeee3) !important;
+  border: 1px solid #d7ddcf !important;
+  border-radius: 18px !important;
+  box-shadow: 5px 6px 12px rgba(76,88,68,.13), -4px -4px 10px rgba(255,255,248,.8) !important;
+}
+
+#aura-schedule-panel .class-time {
+  grid-area: time !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  color: #435548 !important;
+}
+#aura-schedule-panel .class-time > div { min-width: 0 !important; }
+#aura-schedule-panel .class-time span {
+  display: block !important;
+  color: #26382c !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+#aura-schedule-panel .class-time small {
+  display: block !important;
+  margin-top: 3px !important;
+  color: #68766a !important;
+  line-height: 1.35 !important;
+}
+
+#aura-schedule-panel .class-info {
+  grid-area: info !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+#aura-schedule-panel .class-info h3 {
+  margin: 0 !important;
+  color: #17251d !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  font-weight: 800 !important;
+  overflow-wrap: anywhere !important;
+}
+#aura-schedule-panel .type-pill {
+  position: static !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  color: #24583b !important;
+  background: #e1ecdf !important;
+  border: 1px solid #c8d9c6 !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  letter-spacing: .06em !important;
+  font-weight: 850 !important;
+  white-space: nowrap !important;
+}
+#aura-schedule-panel .type-pill.lab { color: #76502a !important; background: #f2e9d8 !important; border-color: #e3d2b2 !important; }
+#aura-schedule-panel .type-pill .class-type-icon { width: 15px !important; height: 15px !important; }
+#aura-schedule-panel .type-pill .class-type-label { display: inline !important; }
+
+#aura-schedule-panel .attendance-actions {
+  grid-area: actions !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  position: static !important;
+}
+#aura-schedule-panel .attendance-actions button {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex: 1 1 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, #218052, #075438) !important;
+  border: 1px solid #246b49 !important;
+  border-radius: 11px !important;
+  box-shadow: 3px 4px 8px rgba(49,76,52,.16) !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+#aura-schedule-panel .attendance-actions button.absent {
+  color: #963f38 !important;
+  background: linear-gradient(145deg, #fff9f4, #f0dfd8) !important;
+  border-color: #d6aaa0 !important;
+}
+#aura-schedule-panel .attendance-actions button.selected.present,
+#aura-schedule-panel .attendance-actions button.present.selected {
+  color: #fff !important;
+  background: linear-gradient(145deg, #14784c, #06442f) !important;
+}
+#aura-schedule-panel .attendance-actions button.selected.absent,
+#aura-schedule-panel .attendance-actions button.absent.selected {
+  color: #fff !important;
+  background: linear-gradient(145deg, #b85b50, #913e37) !important;
+  border-color: #913e37 !important;
+}
+
+/* Calendar popover */
+.aura-calendar-popover { color:#1b2a20!important; background:#f8f6ed!important; border:1px solid #d3d9ca!important; box-shadow:var(--aura-shadow)!important; }
+.aura-calendar-popover button { color:#155c3c!important; }
+
+/* No white glow flashes; retain keyboard focus indicator */
+.aura-dashboard button,#aura-schedule-panel button { -webkit-tap-highlight-color:transparent; }
+.aura-dashboard button:focus-visible,#aura-schedule-panel button:focus-visible { outline:3px solid #77a985!important; outline-offset:2px; box-shadow:none!important; }
+.aura-dashboard button:hover,#aura-schedule-panel button:hover { filter:brightness(1.025); }
+
+/* Responsive: on narrow screens, stack the subject, actions and type marker */
+@media(max-width:760px) {
+  .aura-schedule-page-head { align-items:flex-start; flex-direction:column; padding:23px!important; }
+  .aura-schedule-page-head .aura-back-dashboard { align-self:flex-start; }
+  #aura-schedule-panel .class-card {
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-areas:"time" "info" "actions" !important;
+    gap:11px !important;
+    padding:15px !important;
+  }
+  #aura-schedule-panel .attendance-actions {
+    justify-content:flex-start !important;
+    flex-wrap:nowrap !important;
+  }
+  #aura-schedule-panel .attendance-actions button {
+    flex:1 1 0 !important;
+    min-width:0 !important;
+  }
+}
+@media(max-width:560px) {
+  .aura-dashboard .aura-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .aura-schedule-page-head h1 { font-size:30px!important; }
+  #aura-schedule-panel { padding:15px!important; }
+  #aura-schedule-panel .campx-week-strip { gap:3px!important; }
+  #aura-schedule-panel .campx-week-day { min-width:0; padding:10px 3px!important; }
+}
